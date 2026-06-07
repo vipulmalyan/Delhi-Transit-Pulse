@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vipul.transit.dto.ApiResponse;
 import com.vipul.transit.dto.BusDto;
 import com.vipul.transit.service.TransitService;
 
@@ -19,8 +20,12 @@ public class BusController {
     private final TransitService transitService;
 
     @GetMapping
-    public List<BusDto> getLiveBuses() {
+    public ApiResponse<List<BusDto>> getLiveBuses() {
 
-        return transitService.getLiveBuses();
+        return ApiResponse.<List<BusDto>>builder()
+                .success(true)
+                .message("Live buses fetched successfully")
+                .data(transitService.getLiveBuses())
+                .build();
     }
 }

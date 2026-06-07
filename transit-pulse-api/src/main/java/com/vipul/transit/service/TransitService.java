@@ -5,11 +5,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.google.transit.realtime.GtfsRealtime;
 import com.vipul.transit.dto.BusDto;
 
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -24,7 +26,71 @@ public class TransitService {
     @Value("${otd.api.vehicle-position-url}")
     private String vehiclePositionUrl;
 
+    /**
+     * In-memory cache
+     */
+    private List<BusDto> cachedBuses = new ArrayList<>();
+
+    /**
+     * Called when application starts
+     */
+    @PostConstruct
+    public void init() {
+
+        log.info("Loading initial GTFS feed...");
+
+        refreshFeed();
+
+        log.info(
+                "Initial cache loaded with {} buses",
+                cachedBuses.size());
+    }
+
+    /**
+     * Used by controller
+     */
     public List<BusDto> getLiveBuses() {
+        return cachedBuses;
+    }
+
+    /**
+     * Scheduler refreshes feed every 15 seconds
+     */
+        @Scheduled(fixedRate = 15000)
+        public void refreshFeed() {
+
+        try {
+
+                List<BusDto> buses =
+                        fetchLiveBusesFromOtd();
+
+                if (buses.isEmpty()) {
+
+                log.warn(
+                        "Received empty feed. Keeping previous cache with {} buses",
+                        cachedBuses.size());
+
+                return;
+                }
+
+                cachedBuses = buses;
+
+                log.info(
+                        "Cache refreshed. Total buses: {}",
+                        buses.size());
+
+        } catch (Exception ex) {
+
+                log.error(
+                        "Failed refreshing feed",
+                        ex);
+        }
+        }
+
+    /**
+     * Fetch live buses from Delhi OTD
+     */
+    private List<BusDto> fetchLiveBusesFromOtd() {
 
         List<BusDto> buses = new ArrayList<>();
 
@@ -39,14 +105,17 @@ public class TransitService {
                     GtfsRealtime.FeedMessage.parseFrom(
                             new URL(url).openStream());
 
-            log.info("Received {} vehicles", feed.getEntityCount());
+            log.info(
+                    "Received {} vehicles from GTFS feed",
+                    feed.getEntityCount());
 
             feed.getEntityList()
                     .stream()
                     .filter(GtfsRealtime.FeedEntity::hasVehicle)
                     .forEach(entity -> {
 
-                        var vehicle = entity.getVehicle();
+                        var vehicle =
+                                entity.getVehicle();
 
                         if (!vehicle.hasPosition()) {
                             return;
@@ -59,10 +128,13 @@ public class TransitService {
                                                         ? vehicle.getVehicle().getId()
                                                         : "UNKNOWN")
                                         .latitude(
-                                                (double) vehicle.getPosition().getLatitude())
+                                                (double) vehicle.getPosition()
+                                                        .getLatitude())
                                         .longitude(
-                                                (double) vehicle.getPosition().getLongitude())
-                                        .timestamp(vehicle.getTimestamp())
+                                                (double) vehicle.getPosition()
+                                                        .getLongitude())
+                                        .timestamp(
+                                                vehicle.getTimestamp())
                                         .build();
 
                         buses.add(dto);
