@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import BusMap from "../components/BusMap";
 import StatsCard from "../components/StatsCard";
 import SearchBus from "../components/SearchBus";
+import SearchLocation
+  from "../components/SearchLocation";
+
+import type { Location }
+  from "../types/location.ts";
 
 import {
   getLiveBuses,
@@ -29,6 +34,25 @@ export default function Dashboard() {
 
   const [lastRefresh, setLastRefresh] =
     useState("");
+
+  const [selectedLocation,
+    setSelectedLocation] =
+    useState<Location | null>(
+      null
+  );
+
+  const handleLocationSelect = (
+    location: Location
+  ) => {
+
+    setSelectedLocation(location);
+
+    setSelectedBus(null);
+
+    setBusTrail([]);
+
+    setShouldFly(false);
+  };
 
   useEffect(() => {
     loadBuses();
@@ -95,7 +119,7 @@ export default function Dashboard() {
         await getBusByVehicleId(
           vehicleId.trim()
         );
-
+      setSelectedLocation(null);
       setSelectedBus(bus);
 
       setBusTrail([
@@ -163,6 +187,12 @@ export default function Dashboard() {
           onSearch={handleSearch}
         />
 
+        <SearchLocation
+          onLocationSelect={
+            handleLocationSelect
+          }
+        />
+
         {selectedBus && (
           <button
             onClick={
@@ -207,6 +237,9 @@ export default function Dashboard() {
         shouldFly={shouldFly}
         onFlyComplete={() =>
           setShouldFly(false)
+        }
+        selectedLocation={
+          selectedLocation
         }
       />
     </div>

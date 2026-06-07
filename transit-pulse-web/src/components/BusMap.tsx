@@ -9,24 +9,23 @@ import {
 
 import { useEffect } from "react";
 
-import MarkerClusterGroup
-  from "react-leaflet-cluster";
+import MarkerClusterGroup from "react-leaflet-cluster";
 
 import type { Bus } from "../types/Bus";
+import type { Location } from "../types/location.ts";
 
 import L from "leaflet";
 
-const selectedIcon =
-  new L.Icon({
-    iconUrl:
-      "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
+const selectedIcon = new L.Icon({
+  iconUrl:
+    "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
 
-    shadowUrl:
-      "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  shadowUrl:
+    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-  });
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+});
 
 type Props = {
   buses: Bus[];
@@ -34,30 +33,64 @@ type Props = {
   busTrail: [number, number][];
   shouldFly: boolean;
   onFlyComplete: () => void;
+  selectedLocation: Location | null;
 };
 
-function ResetMapView({
-  selectedBus,
+function FlyToLocation({
+  selectedLocation,
 }: {
-  selectedBus: Bus | null;
+  selectedLocation: Location | null;
 }) {
   const map = useMap();
 
   useEffect(() => {
-    if (selectedBus === null) {
-      
+    if (!selectedLocation) {
+      return;
+    }
 
+    map.flyTo(
+      [
+        selectedLocation.latitude,
+        selectedLocation.longitude,
+      ],
+      15,
+      {
+        duration: 2,
+      }
+    );
+  }, [selectedLocation, map]);
+
+  return null;
+}
+
+function ResetMapView({
+  selectedBus,
+  selectedLocation,
+}: {
+  selectedBus: Bus | null;
+  selectedLocation: Location | null;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (
+      selectedBus === null &&
+      selectedLocation === null
+    ) {
       map.flyTo(
         [28.6139, 77.2090],
         11,
         {
           duration: 2,
         }
-        
       );
-
     }
-  }, [selectedBus, map]);
+  }, [
+    selectedBus,
+    selectedLocation,
+    map,
+  ]);
+
   return null;
 }
 
@@ -73,7 +106,6 @@ function FlyToBus({
   const map = useMap();
 
   useEffect(() => {
-
     if (
       !selectedBus ||
       !shouldFly
@@ -93,7 +125,6 @@ function FlyToBus({
     );
 
     onFlyComplete();
-
   }, [
     selectedBus,
     shouldFly,
@@ -110,6 +141,7 @@ export default function BusMap({
   busTrail,
   shouldFly,
   onFlyComplete,
+  selectedLocation,
 }: Props) {
   return (
     <MapContainer
@@ -127,15 +159,31 @@ export default function BusMap({
 
       <ResetMapView
         selectedBus={selectedBus}
+        selectedLocation={selectedLocation}
       />
 
       <FlyToBus
         selectedBus={selectedBus}
         shouldFly={shouldFly}
-        onFlyComplete={
-          onFlyComplete
-        }
+        onFlyComplete={onFlyComplete}
       />
+
+      <FlyToLocation
+        selectedLocation={selectedLocation}
+      />
+
+      {selectedLocation && (
+        <Marker
+          position={[
+            selectedLocation.latitude,
+            selectedLocation.longitude,
+          ]}
+        >
+          <Popup>
+            {selectedLocation.displayName}
+          </Popup>
+        </Marker>
+      )}
 
       {selectedBus ? (
         <>
@@ -148,28 +196,22 @@ export default function BusMap({
           >
             <Popup>
               <strong>
-                {
-                  selectedBus.vehicleId
-                }
+                {selectedBus.vehicleId}
               </strong>
             </Popup>
           </Marker>
 
           {busTrail.length > 1 && (
             <Polyline
-              positions={
-                busTrail
-              }
+              positions={busTrail}
             />
           )}
         </>
       ) : (
         <MarkerClusterGroup>
-          {buses.map(bus => (
+          {buses.map((bus) => (
             <Marker
-              key={
-                bus.vehicleId
-              }
+              key={bus.vehicleId}
               position={[
                 bus.latitude,
                 bus.longitude,
