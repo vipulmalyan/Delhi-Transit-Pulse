@@ -1,55 +1,80 @@
 package com.vipul.transit.service;
+
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
-import com.google.transit.realtime.GtfsRealtime.FeedMessage;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
+import com.google.transit.realtime.GtfsRealtime;
+import com.vipul.transit.dto.BusDto;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
 public class TransitService {
-    
-    public static void main(String[] args) throws Exception {
 
-        String apiKey = "CvnUNgFPwgTAXzTWGA8wCeq37fjZBwSv";
+    @Value("${otd.api.key}")
+    private String apiKey;
 
-        String url =
-                "https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb?key="
-                        + apiKey;
+    @Value("${otd.api.vehicle-position-url}")
+    private String vehiclePositionUrl;
 
-        FeedMessage feed =
-                FeedMessage.parseFrom(
-                        new URL(url).openStream());
+    public List<BusDto> getLiveBuses() {
 
-        System.out.println(
-                "Total Entities = "
-                        + feed.getEntityCount());
+        List<BusDto> buses = new ArrayList<>();
 
-        feed.getEntityList()
-                .stream()
-                .limit(5)
-                .forEach(entity -> {
+        try {
 
-                    if (entity.hasVehicle()) {
+            String url =
+                    vehiclePositionUrl +
+                            "?key=" +
+                            apiKey;
+
+            GtfsRealtime.FeedMessage feed =
+                    GtfsRealtime.FeedMessage.parseFrom(
+                            new URL(url).openStream());
+
+            log.info("Received {} vehicles", feed.getEntityCount());
+
+            feed.getEntityList()
+                    .stream()
+                    .filter(GtfsRealtime.FeedEntity::hasVehicle)
+                    .forEach(entity -> {
 
                         var vehicle = entity.getVehicle();
 
-                        System.out.println(
-                                "Vehicle ID : "
-                                        + vehicle.getVehicle().getId());
+                        if (!vehicle.hasPosition()) {
+                            return;
+                        }
 
-                        System.out.println(
-                                "Latitude : "
-                                        + vehicle.getPosition().getLatitude());
+                        BusDto dto =
+                                BusDto.builder()
+                                        .vehicleId(
+                                                vehicle.hasVehicle()
+                                                        ? vehicle.getVehicle().getId()
+                                                        : "UNKNOWN")
+                                        .latitude(
+                                                (double) vehicle.getPosition().getLatitude())
+                                        .longitude(
+                                                (double) vehicle.getPosition().getLongitude())
+                                        .timestamp(vehicle.getTimestamp())
+                                        .build();
 
-                        System.out.println(
-                                "Longitude : "
-                                        + vehicle.getPosition().getLongitude());
+                        buses.add(dto);
+                    });
 
-                        System.out.println(
-                                "Timestamp : "
-                                        + vehicle.getTimestamp());
+        } catch (Exception ex) {
 
-                        System.out.println(
-                                "-------------");
-                    }
-                });
+            log.error(
+                    "Failed to fetch GTFS feed",
+                    ex);
+        }
+
+        return buses;
     }
-
 }

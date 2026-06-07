@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: transit-pulse-api
+
+server:
+  port: 8080
+
+otd:
+  api:
+    key: ${OTD_API_KEY:CvnUNgFPwgTAXzTWGA8wCeq37fjZBwSv}
+    vehicle-position-url: https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb
