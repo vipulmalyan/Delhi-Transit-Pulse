@@ -38,7 +38,8 @@ export default function Dashboard() {
 
     return () =>
       clearInterval(interval);
-  }, [selectedBus]);
+
+  }, []);
 
   const loadBuses = async () => {
     try {
@@ -117,6 +118,7 @@ export default function Dashboard() {
 
   const handleShowAllBuses =
     () => {
+        console.log("SHOW ALL CLICKED");
       setSelectedBus(null);
       setBusTrail([]);
     };

@@ -36,6 +36,31 @@ type Props = {
   onFlyComplete: () => void;
 };
 
+function ResetMapView({
+  selectedBus,
+}: {
+  selectedBus: Bus | null;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (selectedBus === null) {
+      
+
+      map.flyTo(
+        [28.6139, 77.2090],
+        11,
+        {
+          duration: 2,
+        }
+        
+      );
+
+    }
+  }, [selectedBus, map]);
+  return null;
+}
+
 function FlyToBus({
   selectedBus,
   shouldFly,
@@ -98,6 +123,10 @@ export default function BusMap({
       <TileLayer
         attribution="OpenStreetMap"
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+
+      <ResetMapView
+        selectedBus={selectedBus}
       />
 
       <FlyToBus
