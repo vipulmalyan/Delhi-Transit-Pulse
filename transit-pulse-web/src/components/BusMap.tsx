@@ -4,6 +4,7 @@ import {
   Popup,
   TileLayer,
   useMap,
+  Polyline,
 } from "react-leaflet";
 
 import { useEffect } from "react";
@@ -27,6 +28,7 @@ const selectedIcon =
 type Props = {
   buses: Bus[];
   selectedBus: Bus | null;
+  busTrail: [number, number][];
 };
 
 function FlyToBus({
@@ -57,6 +59,7 @@ function FlyToBus({
 export default function BusMap({
   buses,
   selectedBus,
+  busTrail,
 }: Props) {
   return (
     <MapContainer
@@ -72,30 +75,69 @@ export default function BusMap({
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-      <FlyToBus selectedBus={selectedBus} />
+      <FlyToBus
+        selectedBus={selectedBus}
+      />
 
       {selectedBus ? (
+        <>
+          <Marker
+            position={[
+              selectedBus.latitude,
+              selectedBus.longitude,
+            ]}
+            icon={selectedIcon}
+          >
+            <Popup>
+              <strong>
+                {
+                  selectedBus.vehicleId
+                }
+              </strong>
 
-        <Marker
-          position={[
-            selectedBus.latitude,
-            selectedBus.longitude,
-          ]}
-          icon={selectedIcon}
-        >
-          <Popup>
-            <strong>
-              {selectedBus.vehicleId}
-            </strong>
-          </Popup>
-        </Marker>
+              <br />
 
+              Lat:
+              {" "}
+              {
+                selectedBus.latitude
+              }
+
+              <br />
+
+              Lng:
+              {" "}
+              {
+                selectedBus.longitude
+              }
+
+              <br />
+
+              Updated:
+              {" "}
+              {new Date(
+                selectedBus.timestamp *
+                  1000
+              ).toLocaleTimeString()}
+            </Popup>
+          </Marker>
+
+          {busTrail.length >
+            1 && (
+            <Polyline
+              positions={
+                busTrail
+              }
+            />
+          )}
+        </>
       ) : (
-
         <MarkerClusterGroup>
-          {buses.map((bus) => (
+          {buses.map(bus => (
             <Marker
-              key={bus.vehicleId}
+              key={
+                bus.vehicleId
+              }
               position={[
                 bus.latitude,
                 bus.longitude,
@@ -103,14 +145,15 @@ export default function BusMap({
             >
               <Popup>
                 <strong>
-                  {bus.vehicleId}
+                  {
+                    bus.vehicleId
+                  }
                 </strong>
               </Popup>
             </Marker>
           ))}
         </MarkerClusterGroup>
-
       )}
-  </MapContainer>
+    </MapContainer>
   );
 }

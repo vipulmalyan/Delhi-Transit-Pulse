@@ -31,7 +31,7 @@ public class TransitService {
      */
     private volatile List<BusDto> cachedBuses = new ArrayList<>();
 
-    private static final int MIN_VALID_BUS_COUNT = 2000;
+    private static final int MIN_VALID_BUS_COUNT = 500;
 
     /**
      * Called when application starts
@@ -85,21 +85,29 @@ public class TransitService {
                 return;
                 }
 
-                if (buses.size() > MIN_VALID_BUS_COUNT) {
+                if (cachedBuses.isEmpty()) {
 
-                cachedBuses = buses;
+                        cachedBuses = buses;
 
-                log.info(
-                        "Cache refreshed. Total buses: {}",
-                        buses.size());
+                        log.info(
+                                "Initial cache loaded with {} buses",
+                                buses.size());
 
-                } else {
+                        } else if (buses.size() > MIN_VALID_BUS_COUNT) {
 
-                log.warn(
-                        "Suspicious feed size {}. Keeping previous cache with {} buses",
-                        buses.size(),
-                        cachedBuses.size());
-                }
+                        cachedBuses = buses;
+
+                        log.info(
+                                "Cache refreshed. Total buses: {}",
+                                buses.size());
+
+                        } else {
+
+                        log.warn(
+                                "Suspicious feed size {}. Keeping previous cache with {} buses",
+                                buses.size(),
+                                cachedBuses.size());
+                        }
 
         } catch (Exception ex) {
 

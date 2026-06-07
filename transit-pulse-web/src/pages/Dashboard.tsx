@@ -15,6 +15,9 @@ export default function Dashboard() {
   const [buses, setBuses] =
     useState<Bus[]>([]);
 
+  const [busTrail, setBusTrail] =
+    useState<[number, number][]>([]);
+
   const [loading, setLoading] =
     useState(true);
 
@@ -30,8 +33,9 @@ export default function Dashboard() {
     const interval =
       setInterval(loadBuses, 15000);
 
-    return () => clearInterval(interval);
-  }, []);
+    return () =>
+      clearInterval(interval);
+  }, [selectedBus]);
 
   const loadBuses = async () => {
     try {
@@ -39,6 +43,29 @@ export default function Dashboard() {
         await getLiveBuses();
 
       setBuses(data);
+
+      if (selectedBus) {
+        const updatedBus =
+          data.find(
+            bus =>
+              bus.vehicleId ===
+              selectedBus.vehicleId
+          );
+
+        if (updatedBus) {
+          setSelectedBus(updatedBus);
+
+          setBusTrail(prev =>
+          [
+            ...prev,
+            [
+              updatedBus.latitude,
+              updatedBus.longitude,
+            ] as [number, number],
+          ].slice(-20)
+        );
+        }
+      }
 
       setLastRefresh(
         new Date().toLocaleTimeString()
@@ -64,6 +91,13 @@ export default function Dashboard() {
         );
 
       setSelectedBus(bus);
+
+      setBusTrail([
+        [
+          bus.latitude,
+          bus.longitude,
+        ],
+      ]);
     } catch (error) {
       console.error(error);
 
@@ -73,9 +107,11 @@ export default function Dashboard() {
     }
   };
 
-  const handleShowAllBuses = () => {
-    setSelectedBus(null);
-  };
+  const handleShowAllBuses =
+    () => {
+      setSelectedBus(null);
+      setBusTrail([]);
+    };
 
   const activeVehicles =
     buses.length;
@@ -90,7 +126,9 @@ export default function Dashboard() {
       : 0;
 
   if (loading) {
-    return <h1>Loading buses...</h1>;
+    return (
+      <h1>Loading buses...</h1>
+    );
   }
 
   return (
@@ -118,11 +156,6 @@ export default function Dashboard() {
             onClick={
               handleShowAllBuses
             }
-            style={{
-              padding:
-                "10px 16px",
-              cursor: "pointer",
-            }}
           >
             Show All Buses
           </button>
@@ -158,6 +191,7 @@ export default function Dashboard() {
       <BusMap
         buses={buses}
         selectedBus={selectedBus}
+        busTrail={busTrail}
       />
     </div>
   );
