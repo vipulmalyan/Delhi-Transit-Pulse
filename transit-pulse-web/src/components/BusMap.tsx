@@ -8,9 +8,12 @@ import {
 } from "react-leaflet";
 
 import { useEffect } from "react";
-import MarkerClusterGroup from "react-leaflet-cluster";
+
+import MarkerClusterGroup
+  from "react-leaflet-cluster";
 
 import type { Bus } from "../types/Bus";
+
 import L from "leaflet";
 
 const selectedIcon =
@@ -29,17 +32,29 @@ type Props = {
   buses: Bus[];
   selectedBus: Bus | null;
   busTrail: [number, number][];
+  shouldFly: boolean;
+  onFlyComplete: () => void;
 };
 
 function FlyToBus({
   selectedBus,
+  shouldFly,
+  onFlyComplete,
 }: {
   selectedBus: Bus | null;
+  shouldFly: boolean;
+  onFlyComplete: () => void;
 }) {
   const map = useMap();
 
   useEffect(() => {
-    if (!selectedBus) return;
+
+    if (
+      !selectedBus ||
+      !shouldFly
+    ) {
+      return;
+    }
 
     map.flyTo(
       [
@@ -51,7 +66,15 @@ function FlyToBus({
         duration: 2,
       }
     );
-  }, [selectedBus, map]);
+
+    onFlyComplete();
+
+  }, [
+    selectedBus,
+    shouldFly,
+    map,
+    onFlyComplete,
+  ]);
 
   return null;
 }
@@ -60,6 +83,8 @@ export default function BusMap({
   buses,
   selectedBus,
   busTrail,
+  shouldFly,
+  onFlyComplete,
 }: Props) {
   return (
     <MapContainer
@@ -77,6 +102,10 @@ export default function BusMap({
 
       <FlyToBus
         selectedBus={selectedBus}
+        shouldFly={shouldFly}
+        onFlyComplete={
+          onFlyComplete
+        }
       />
 
       {selectedBus ? (
@@ -94,36 +123,10 @@ export default function BusMap({
                   selectedBus.vehicleId
                 }
               </strong>
-
-              <br />
-
-              Lat:
-              {" "}
-              {
-                selectedBus.latitude
-              }
-
-              <br />
-
-              Lng:
-              {" "}
-              {
-                selectedBus.longitude
-              }
-
-              <br />
-
-              Updated:
-              {" "}
-              {new Date(
-                selectedBus.timestamp *
-                  1000
-              ).toLocaleTimeString()}
             </Popup>
           </Marker>
 
-          {busTrail.length >
-            1 && (
+          {busTrail.length > 1 && (
             <Polyline
               positions={
                 busTrail
@@ -145,9 +148,7 @@ export default function BusMap({
             >
               <Popup>
                 <strong>
-                  {
-                    bus.vehicleId
-                  }
+                  {bus.vehicleId}
                 </strong>
               </Popup>
             </Marker>

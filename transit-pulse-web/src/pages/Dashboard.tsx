@@ -15,14 +15,17 @@ export default function Dashboard() {
   const [buses, setBuses] =
     useState<Bus[]>([]);
 
-  const [busTrail, setBusTrail] =
-    useState<[number, number][]>([]);
-
   const [loading, setLoading] =
     useState(true);
 
   const [selectedBus, setSelectedBus] =
     useState<Bus | null>(null);
+
+  const [busTrail, setBusTrail] =
+    useState<[number, number][]>([]);
+
+  const [shouldFly, setShouldFly] =
+    useState(false);
 
   const [lastRefresh, setLastRefresh] =
     useState("");
@@ -55,15 +58,17 @@ export default function Dashboard() {
         if (updatedBus) {
           setSelectedBus(updatedBus);
 
-          setBusTrail(prev =>
-          [
-            ...prev,
-            [
+          setBusTrail(prev => {
+            const next: [number, number] = [
               updatedBus.latitude,
               updatedBus.longitude,
-            ] as [number, number],
-          ].slice(-20)
-        );
+            ];
+
+            return [
+              ...prev,
+              next,
+            ].slice(-20);
+          });
         }
       }
 
@@ -98,6 +103,9 @@ export default function Dashboard() {
           bus.longitude,
         ],
       ]);
+
+      setShouldFly(true);
+
     } catch (error) {
       console.error(error);
 
@@ -127,7 +135,9 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <h1>Loading buses...</h1>
+      <h1>
+        Loading buses...
+      </h1>
     );
   }
 
@@ -192,6 +202,10 @@ export default function Dashboard() {
         buses={buses}
         selectedBus={selectedBus}
         busTrail={busTrail}
+        shouldFly={shouldFly}
+        onFlyComplete={() =>
+          setShouldFly(false)
+        }
       />
     </div>
   );
