@@ -1,11 +1,10 @@
-package com.vipul.transit;
-
+package com.vipul.transit.service;
 import java.net.URL;
 
 import com.google.transit.realtime.GtfsRealtime.FeedMessage;
 
-public class TestGtfs {
-
+public class TransitService {
+    
     public static void main(String[] args) throws Exception {
 
         String apiKey = "CvnUNgFPwgTAXzTWGA8wCeq37fjZBwSv";
@@ -52,4 +51,5 @@ public class TestGtfs {
                     }
                 });
     }
+
 }
