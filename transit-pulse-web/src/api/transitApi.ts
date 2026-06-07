@@ -11,3 +11,16 @@ export const getLiveBuses = async (): Promise<Bus[]> => {
 
   return response.data.data;
 };
+
+export const getBusByVehicleId =
+  async (
+    vehicleId: string
+  ): Promise<Bus> => {
+
+    const response =
+      await api.get<ApiResponse<Bus>>(
+        `/buses/${vehicleId}`
+      );
+
+    return response.data.data;
+};

@@ -48,6 +48,16 @@ public class TransitService {
                 cachedBuses.size());
     }
 
+        public BusDto getBusByVehicleId(String vehicleId) {
+                return cachedBuses
+                        .stream()
+                        .filter(bus ->
+                                bus.getVehicleId()
+                                .equalsIgnoreCase(vehicleId))
+                        .findFirst()
+                        .orElse(null);
+        }
+
     /**
      * Used by controller
      */

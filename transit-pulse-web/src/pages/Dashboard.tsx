@@ -2,8 +2,13 @@ import { useEffect, useState } from "react";
 
 import BusMap from "../components/BusMap";
 import StatsCard from "../components/StatsCard";
+import SearchBus from "../components/SearchBus";
 
-import { getLiveBuses } from "../api/transitApi";
+import {
+  getLiveBuses,
+  getBusByVehicleId,
+} from "../api/transitApi";
+
 import type { Bus } from "../types/Bus";
 
 export default function Dashboard() {
@@ -13,21 +18,8 @@ export default function Dashboard() {
   const [loading, setLoading] =
     useState(true);
 
-  const activeVehicles = buses.length;
-
-  const avgLat =
-
-    buses.length > 0
-
-      ? buses.reduce(
-
-          (sum, bus) => sum + bus.latitude,
-
-          0
-
-        ) / buses.length
-
-      : 0;  
+  const [selectedBus, setSelectedBus] =
+    useState<Bus | null>(null);
 
   const [lastRefresh, setLastRefresh] =
     useState("");
@@ -58,6 +50,45 @@ export default function Dashboard() {
     }
   };
 
+  const handleSearch = async (
+    vehicleId: string
+  ) => {
+    if (!vehicleId.trim()) {
+      return;
+    }
+
+    try {
+      const bus =
+        await getBusByVehicleId(
+          vehicleId.trim()
+        );
+
+      setSelectedBus(bus);
+    } catch (error) {
+      console.error(error);
+
+      alert(
+        `Bus ${vehicleId} not found`
+      );
+    }
+  };
+
+  const handleShowAllBuses = () => {
+    setSelectedBus(null);
+  };
+
+  const activeVehicles =
+    buses.length;
+
+  const avgLat =
+    buses.length > 0
+      ? buses.reduce(
+          (sum, bus) =>
+            sum + bus.latitude,
+          0
+        ) / buses.length
+      : 0;
+
   if (loading) {
     return <h1>Loading buses...</h1>;
   }
@@ -65,11 +96,40 @@ export default function Dashboard() {
   return (
     <div className="dashboard">
       <header>
-        <h1>Delhi Transit Pulse</h1>
+        <h1>
+          Delhi Transit Pulse
+        </h1>
       </header>
 
-      <div className="stats-row">
+      <div
+        style={{
+          display: "flex",
+          gap: "10px",
+          alignItems: "center",
+          marginBottom: "20px",
+        }}
+      >
+        <SearchBus
+          onSearch={handleSearch}
+        />
 
+        {selectedBus && (
+          <button
+            onClick={
+              handleShowAllBuses
+            }
+            style={{
+              padding:
+                "10px 16px",
+              cursor: "pointer",
+            }}
+          >
+            Show All Buses
+          </button>
+        )}
+      </div>
+
+      <div className="stats-row">
         <StatsCard
           title="Live Vehicles"
           value={activeVehicles}
@@ -85,9 +145,20 @@ export default function Dashboard() {
           value={lastRefresh}
         />
 
+        {selectedBus && (
+          <StatsCard
+            title="Selected Bus"
+            value={
+              selectedBus.vehicleId
+            }
+          />
+        )}
       </div>
 
-      <BusMap buses={buses} />
+      <BusMap
+        buses={buses}
+        selectedBus={selectedBus}
+      />
     </div>
   );
 }
