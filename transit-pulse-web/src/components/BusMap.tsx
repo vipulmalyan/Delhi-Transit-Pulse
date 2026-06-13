@@ -135,6 +135,8 @@ function FlyToBus({
   return null;
 }
 
+const useTransportMap = true;
+
 export default function BusMap({
   buses,
   selectedBus,
@@ -152,9 +154,29 @@ export default function BusMap({
         width: "100%",
       }}
     >
-      <TileLayer
+      {/* <TileLayer
         attribution="OpenStreetMap"
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      /> */}
+      {/* <TileLayer
+        attribution='&copy; OpenStreetMap contributors &copy; Thunderforest'
+        url={`https://tile.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=${import.meta.env.VITE_THUNDERFOREST_API_KEY}`}
+      /> */}
+      {/* <TileLayer
+        attribution='&copy; OpenStreetMap contributors &copy; Thunderforest'
+        url={`https://tile.thunderforest.com/transport-dark/{z}/{x}/{y}.png?apikey=${import.meta.env.VITE_THUNDERFOREST_API_KEY}`}
+      /> */}
+      <TileLayer
+        attribution={
+          useTransportMap
+            ? "© OpenStreetMap contributors © Thunderforest"
+            : "© OpenStreetMap contributors"
+        }
+        url={
+          useTransportMap
+            ? `https://tile.thunderforest.com/transport-dark/{z}/{x}/{y}.png?apikey=${import.meta.env.VITE_THUNDERFOREST_API_KEY}`
+            : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        }
       />
 
       <ResetMapView
