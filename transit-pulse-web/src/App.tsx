@@ -1,7 +1,12 @@
 import Dashboard from "./pages/Dashboard";
-import "./App.css";
+import LoginPage from "./pages/LoginPage";
+import keycloak from "./auth/keycloak";
 
 function App() {
+
+  if (!keycloak.authenticated) {
+    return <LoginPage />;
+  }
   return <Dashboard />;
 }
 

@@ -12,7 +12,7 @@ import keycloak from "./auth/keycloak";
 
 keycloak
   .init({
-    onLoad: "login-required",
+    onLoad: "check-sso"
   })
   .then(() => {
     createRoot(
