@@ -9,16 +9,23 @@ import keycloak from "../auth/keycloak";
 import type { Location }
   from "../types/location.ts";
 
+import type { User } from "../types/User";
+
 import {
   getLiveBuses,
   getBusByVehicleId,
+  getCurrentUser,
 } from "../api/transitApi";
 
 import type { Bus } from "../types/Bus";
 
+
 export default function Dashboard() {
   const [buses, setBuses] =
     useState<Bus[]>([]);
+
+  const [user, setUser] =
+    useState<User | null>(null);  
 
   const [loading, setLoading] =
     useState(true);
@@ -41,6 +48,17 @@ export default function Dashboard() {
       null
   );
 
+  const loadUser = async () => {
+    try {
+      const data =
+        await getCurrentUser();
+      setUser(data);
+    } catch (error) {
+      console.error(error);
+
+    }
+  };
+
   const handleLocationSelect = (
     location: Location
   ) => {
@@ -55,6 +73,9 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
+
+    loadUser();
+
     loadBuses();
 
     const interval =
@@ -170,9 +191,17 @@ export default function Dashboard() {
   return (
     <div className="dashboard">
       <header>
+
         <h1>
           Delhi Transit Pulse
         </h1>
+
+        {user && (
+          <div>
+            Welcome {user.name}!
+          </div>
+        )}
+
       </header>
 
       <div

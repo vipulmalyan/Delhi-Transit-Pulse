@@ -56,3 +56,12 @@ export const getBusByVehicleId =
 
     return response.data.data;
 };
+
+export const getCurrentUser =
+  async () => {
+
+    const response =
+      await api.get("/user/me");
+
+    return response.data;
+  };
