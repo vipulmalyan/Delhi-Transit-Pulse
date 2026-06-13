@@ -5,7 +5,7 @@ import StatsCard from "../components/StatsCard";
 import SearchBus from "../components/SearchBus";
 import SearchLocation
   from "../components/SearchLocation";
-
+import keycloak from "../auth/keycloak";
 import type { Location }
   from "../types/location.ts";
 
@@ -202,6 +202,12 @@ export default function Dashboard() {
             Show All Buses
           </button>
         )}
+
+        <button
+          onClick={() => keycloak.logout()}
+        >
+          Logout
+        </button>
       </div>
 
       <div className="stats-row">

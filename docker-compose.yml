@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: transit-pulse-keycloak
+
+    environment:
+      KEYCLOAK_ADMIN: vipul
+      KEYCLOAK_ADMIN_PASSWORD: malyanvipul
+
+    ports:
+      - "8081:8080"
+
+    command:
+      - start-dev

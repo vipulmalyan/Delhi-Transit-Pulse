@@ -2,6 +2,12 @@ spring:
   application:
     name: transit-pulse-api
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8081/realms/transit-pulse
+
 server:
   port: 8080
 
