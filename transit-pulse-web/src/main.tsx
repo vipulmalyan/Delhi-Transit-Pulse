@@ -15,13 +15,6 @@ keycloak
     onLoad: "login-required",
   })
   .then(() => {
-        console.log(
-
-      "TOKEN:",
-
-      keycloak.token
-
-    );
     createRoot(
       document.getElementById("root")!
     ).render(

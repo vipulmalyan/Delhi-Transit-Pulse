@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import com.google.transit.realtime.GtfsRealtime;
 import com.vipul.transit.dto.BusDto;
+import com.vipul.transit.model.BusPositionEntity;
+import com.vipul.transit.repository.BusPositionRepository;
 
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RequiredArgsConstructor
 public class TransitService {
+
+    private final BusPositionRepository repository;    
 
     @Value("${otd.api.key}")
     private String apiKey;
@@ -89,6 +93,8 @@ public class TransitService {
 
                         cachedBuses = buses;
 
+                        saveBusPositions(buses);
+
                         log.info(
                                 "Initial cache loaded with {} buses",
                                 buses.size());
@@ -96,6 +102,8 @@ public class TransitService {
                         } else if (buses.size() > MIN_VALID_BUS_COUNT) {
 
                         cachedBuses = buses;
+                        
+                        saveBusPositions(buses);
 
                         log.info(
                                 "Cache refreshed. Total buses: {}",
@@ -115,6 +123,26 @@ public class TransitService {
                         "Failed refreshing feed",
                         ex);
         }
+        }
+
+        private void saveBusPositions(List<BusDto> buses) {
+                try {
+                        List<BusPositionEntity> entities =
+                                buses.stream()
+                                        .map(bus ->
+                                                BusPositionEntity.builder()
+                                                        .vehicleId(bus.getVehicleId())
+                                                        .latitude(bus.getLatitude())
+                                                        .longitude(bus.getLongitude())
+                                                        .timestamp(bus.getTimestamp())
+                                                        .build())
+                                        .toList();
+                                repository.saveAll(entities);
+                        } catch (Exception ex) {
+                                log.error(
+                                        "Failed to persist bus positions",
+                                        ex);
+                }
         }
 
     /**

@@ -1,8 +1,23 @@
 version: '3.8'
 
 services:
+
+  # postgres:
+  #   image: postgres:17
+
+  #   container_name: transit-pulse-postgres
+
+  #   environment:
+  #     POSTGRES_DB: transitpulse
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: postgres
+
+  #   ports:
+  #     - "5432:5432"
+  
   keycloak:
     image: quay.io/keycloak/keycloak:latest
+
     container_name: transit-pulse-keycloak
 
     environment:

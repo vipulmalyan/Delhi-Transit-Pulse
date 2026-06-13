@@ -8,6 +8,16 @@ spring:
         jwt:
           issuer-uri: http://localhost:8081/realms/transit-pulse
 
+  datasource:
+    url: jdbc:postgresql://localhost:5432/transitpulse
+    username: postgres
+    password: postgres
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
 server:
   port: 8080
 
