@@ -9,7 +9,11 @@ export default function LoginPage() {
     });
   };
 
+  const isMobile =
+    window.innerWidth < 768;
+
   return (
+
     <div
       style={{
         position: "fixed",
@@ -37,12 +41,23 @@ export default function LoginPage() {
       <div
         style={{
           position: "absolute",
-          left: "-50px",     // was 250px
-          top: "50%",
-          transform: "translateY(-50%)",
 
-          width: "900px",    // was 700px
-          height: "800px",
+          ...(isMobile
+            ? {
+                top: "-50px",
+                left: "50%",
+                transform: "translateX(-50%)",
+                width: "100vw",
+                height: "420px",
+              }
+            : {
+                left: "-50px",
+                top: "50%",
+                transform:
+                  "translateY(-50%)",
+                width: "900px",
+                height: "800px",
+              }),
 
           zIndex: 1,
           pointerEvents: "none",
@@ -53,18 +68,6 @@ export default function LoginPage() {
       </div>
 
       {/* Content */}
-      {/* <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        style={{
-          zIndex: 2,
-          textAlign: "center",
-          padding: "20px",
-          // Move content right
-          marginLeft: "550px",
-        }}
-      > */}
       <motion.div
         initial={{
           opacity: 0,
@@ -83,13 +86,26 @@ export default function LoginPage() {
           zIndex: 2,
           textAlign: "center",
           padding: "20px",
-          marginLeft: "550px",
+
+          marginLeft: isMobile
+            ? 0
+            : "550px",
+
+          marginTop: isMobile
+            ? "70px"
+            : 0,
+
+          width: isMobile
+            ? "280px"
+            : "auto",
         }}
       >
         <h1
           style={{
             color: "#fff",
-            fontSize: "3.5rem",
+            fontSize: isMobile
+              ? "2.2rem"
+              : "3.5rem",
             fontWeight: 700,
             margin: 0,
             textShadow: "0 2px 20px rgba(0,0,0,0.6)"
@@ -103,7 +119,9 @@ export default function LoginPage() {
             color: "#e2e8f0",
             marginTop: "12px",
             marginBottom: "32px",
-            fontSize: "1.1rem",
+            fontSize: isMobile
+              ? "1rem"
+              : "1.1rem",
             textShadow: "0 2px 10px rgba(0,0,0,0.6)"
           }}
         >

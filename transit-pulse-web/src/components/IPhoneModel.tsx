@@ -32,7 +32,7 @@ export default function IphoneModel({
   const texturePaths: string[] =
     isMobile
       ? [
-          "/assets/screenshots/iphone.png",
+          "/assets/screenshots/iphoneMobile.png",
         ]
       : [
           "/assets/screenshots/iphone.png",
@@ -293,10 +293,18 @@ export default function IphoneModel({
   ]);
 
   return (
-    <primitive
-      object={scene}
-      {...props}
-    />
+    <group
+      rotation={
+        isMobile
+          ? [0, 0, -Math.PI / 2]
+          : [0, 0, 0]
+      }
+    >
+      <primitive
+        object={scene}
+        {...props}
+      />
+    </group>
   );
 }
 
