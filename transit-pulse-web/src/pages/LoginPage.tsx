@@ -1,5 +1,6 @@
 import keycloak from "../auth/keycloak";
 import { motion } from "framer-motion";
+import IPhoneScene from "../components/IPhoneScene";
 
 export default function LoginPage() {
   const login = () => {
@@ -32,6 +33,40 @@ export default function LoginPage() {
         }}
       />
 
+      {/* iPhone */}
+      {/* <div
+        style={{
+          position: "absolute",
+          left: "200px",
+          width: "900px",
+          height: "900px",
+          top: "50%",
+          transform:
+            "translateY(-50%)",
+          zIndex: 1,
+          pointerEvents: "none",
+        }}
+      >
+        <IPhoneScene />
+      </div> */}
+      <div
+        style={{
+          position: "absolute",
+          left: "-50px",     // was 250px
+          top: "50%",
+          transform: "translateY(-50%)",
+
+          width: "900px",    // was 700px
+          height: "800px",
+
+          zIndex: 1,
+          pointerEvents: "none",
+          overflow: "visible",
+        }}
+      >
+        <IPhoneScene />
+      </div>
+
       {/* Content */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -40,7 +75,9 @@ export default function LoginPage() {
         style={{
           zIndex: 2,
           textAlign: "center",
-          padding: "20px"
+          padding: "20px",
+          // Move content right
+          marginLeft: "550px",
         }}
       >
         <h1
