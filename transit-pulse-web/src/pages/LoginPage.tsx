@@ -2,7 +2,6 @@ import keycloak from "../auth/keycloak";
 import { motion } from "framer-motion";
 
 export default function LoginPage() {
-
   const login = () => {
     keycloak.login({
       idpHint: "google"
@@ -12,111 +11,57 @@ export default function LoginPage() {
   return (
     <div
       style={{
-        width: "100vw",
-        height: "100vh",
+        position: "fixed",
+        inset: 0,
         overflow: "hidden",
-        position: "relative",
-        background:
-          "linear-gradient(135deg,#020617,#0f172a,#111827,#1e293b)",
+        backgroundImage: "url('/assets/login.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
         display: "flex",
         justifyContent: "center",
         alignItems: "center"
       }}
     >
-      {/* Glow */}
-      <motion.div
-        animate={{
-          scale: [1, 1.2, 1]
-        }}
-        transition={{
-          repeat: Infinity,
-          duration: 8
-        }}
+      {/* Dark overlay */}
+      <div
         style={{
           position: "absolute",
-          width: 600,
-          height: 600,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle,rgba(59,130,246,.35),transparent)",
-          filter: "blur(100px)"
+          inset: 0,
+          background: "rgba(0, 0, 0, 0.45)"
         }}
       />
 
-      {/* Particles */}
-      {Array.from({ length: 40 }).map((_, i) => (
-        <motion.div
-          key={i}
-          animate={{
-            y: [-50, -1000],
-            opacity: [0, 1, 0]
-          }}
-          transition={{
-            duration: 10 + Math.random() * 10,
-            repeat: Infinity,
-            delay: Math.random() * 5
-          }}
-          style={{
-            position: "absolute",
-            width: 5,
-            height: 5,
-            borderRadius: "50%",
-            background: "white",
-            left: `${Math.random() * 100}%`,
-            bottom: "-20px"
-          }}
-        />
-      ))}
-
-      {/* Card */}
+      {/* Content */}
       <motion.div
-        initial={{
-          opacity: 0,
-          y: 40
-        }}
-        animate={{
-          opacity: 1,
-          y: 0
-        }}
-        transition={{
-          duration: 1
-        }}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
         style={{
-          width: 450,
-          padding: 50,
-          borderRadius: 24,
-          background:
-            "rgba(255,255,255,0.08)",
-          border:
-            "1px solid rgba(255,255,255,.15)",
-          backdropFilter: "blur(20px)",
+          zIndex: 2,
           textAlign: "center",
-          color: "white",
-          zIndex: 10
+          padding: "20px"
         }}
       >
-        <motion.div
-          animate={{
-            y: [0, -15, 0]
-          }}
-          transition={{
-            repeat: Infinity,
-            duration: 4
-          }}
+        <h1
           style={{
-            fontSize: 80
+            color: "#fff",
+            fontSize: "3.5rem",
+            fontWeight: 700,
+            margin: 0,
+            textShadow: "0 2px 20px rgba(0,0,0,0.6)"
           }}
         >
-          🚌
-        </motion.div>
-
-        <h1>
           Delhi Transit Pulse
         </h1>
 
         <p
           style={{
-            color: "#cbd5e1"
+            color: "#e2e8f0",
+            marginTop: "12px",
+            marginBottom: "32px",
+            fontSize: "1.1rem",
+            textShadow: "0 2px 10px rgba(0,0,0,0.6)"
           }}
         >
           Real-Time Transit Intelligence
@@ -125,16 +70,40 @@ export default function LoginPage() {
         <button
           onClick={login}
           style={{
-            marginTop: 20,
-            width: "100%",
-            padding: 16,
-            border: "none",
-            borderRadius: 12,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "12px",
+            padding: "12px 24px",
+            border: "1px solid #dadce0",
+            borderRadius: "999px",
+            background: "#ffffff",
+            color: "#3c4043",
+            fontSize: "14px",
+            fontWeight: 500,
             cursor: "pointer",
-            fontWeight: 600,
-            fontSize: 16
+            boxShadow: "0 1px 3px rgba(0,0,0,0.25)"
           }}
         >
+          <svg width="18" height="18" viewBox="0 0 48 48">
+            <path
+              fill="#FFC107"
+              d="M43.611 20.083H42V20H24v8h11.303C33.655 32.657 29.24 36 24 36c-6.627 0-12-5.373-12-12S17.373 12 24 12c3.059 0 5.842 1.154 7.959 3.041l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
+            />
+            <path
+              fill="#FF3D00"
+              d="M6.306 14.691l6.571 4.819C14.655 16.108 19.001 12 24 12c3.059 0 5.842 1.154 7.959 3.041l5.657-5.657C34.046 6.053 29.268 4 24 4c-7.682 0-14.347 4.337-17.694 10.691z"
+            />
+            <path
+              fill="#4CAF50"
+              d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.146 35.091 26.715 36 24 36c-5.219 0-9.623-3.326-11.287-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"
+            />
+            <path
+              fill="#1976D2"
+              d="M43.611 20.083H42V20H24v8h11.303a12.05 12.05 0 01-4.084 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"
+            />
+          </svg>
+
           Continue with Google
         </button>
       </motion.div>
