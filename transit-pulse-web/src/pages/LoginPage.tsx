@@ -53,7 +53,7 @@ export default function LoginPage() {
       </div>
 
       {/* Content */}
-      <motion.div
+      {/* <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
@@ -62,6 +62,27 @@ export default function LoginPage() {
           textAlign: "center",
           padding: "20px",
           // Move content right
+          marginLeft: "550px",
+        }}
+      > */}
+      <motion.div
+        initial={{
+          opacity: 0,
+          y: 40,
+        }}
+        animate={{
+          opacity: 1,
+          y: 0,
+        }}
+        transition={{
+          duration: 1.2,
+          delay: 2.8,
+          ease: "easeOut",
+        }}
+        style={{
+          zIndex: 2,
+          textAlign: "center",
+          padding: "20px",
           marginLeft: "550px",
         }}
       >
