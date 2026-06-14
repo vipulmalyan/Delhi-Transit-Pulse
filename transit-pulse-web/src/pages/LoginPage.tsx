@@ -34,21 +34,6 @@ export default function LoginPage() {
       />
 
       {/* iPhone */}
-      {/* <div
-        style={{
-          position: "absolute",
-          left: "200px",
-          width: "900px",
-          height: "900px",
-          top: "50%",
-          transform:
-            "translateY(-50%)",
-          zIndex: 1,
-          pointerEvents: "none",
-        }}
-      >
-        <IPhoneScene />
-      </div> */}
       <div
         style={{
           position: "absolute",

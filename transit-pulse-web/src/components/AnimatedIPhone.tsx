@@ -9,20 +9,25 @@ export default function AnimatedIPhone() {
     useRef<THREE.Group>(null);
 
   useFrame((state) => {
-    if (!groupRef.current)
-      return;
+    if (!groupRef.current) return;
 
-    const t =
-      Math.min(
-        state.clock.elapsedTime /
-          2.2,
-        1
-      );
+    const duration = 5;
 
+    const progress = Math.min(
+      state.clock.elapsedTime /
+        duration,
+      1
+    );
+
+    // Smooth cinematic easing
     const eased =
       1 -
-      Math.pow(1 - t, 3);
+      Math.pow(
+        1 - progress,
+        4
+      );
 
+    // Slide in from left
     groupRef.current.position.x =
       THREE.MathUtils.lerp(
         -8,
@@ -30,12 +35,14 @@ export default function AnimatedIPhone() {
         eased
       );
 
+    // Rotate from BACK -> FRONT
     groupRef.current.rotation.y =
       THREE.MathUtils.lerp(
-        -Math.PI / 2,
+        Math.PI,
         0,
         eased
       );
+
   });
 
   return (
@@ -44,7 +51,7 @@ export default function AnimatedIPhone() {
       position={[-8, 0, 0]}
       rotation={[
         0,
-        -Math.PI / 2,
+        Math.PI,
         0,
       ]}
       scale={0.38}
