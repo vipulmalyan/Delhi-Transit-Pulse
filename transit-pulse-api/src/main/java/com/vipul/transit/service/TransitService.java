@@ -3,6 +3,8 @@ package com.vipul.transit.service;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -22,35 +24,36 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class TransitService {
 
-    private final BusPositionRepository repository;    
+        private final BusPositionRepository repository;  
+        private final ConcurrentMap<String, BusPositionEntity> busPositionCache = new ConcurrentHashMap<>();  
 
-    @Value("${otd.api.key}")
-    private String apiKey;
+        @Value("${otd.api.key}")
+        private String apiKey;
 
-    @Value("${otd.api.vehicle-position-url}")
-    private String vehiclePositionUrl;
+        @Value("${otd.api.vehicle-position-url}")
+        private String vehiclePositionUrl;
 
-    /**
-     * In-memory cache
-     */
-    private volatile List<BusDto> cachedBuses = new ArrayList<>();
+        /**
+         * In-memory cache
+         */
+        private volatile List<BusDto> cachedBuses = new ArrayList<>();
 
-    private static final int MIN_VALID_BUS_COUNT = 500;
+        private static final int MIN_VALID_BUS_COUNT = 500;
 
-    /**
-     * Called when application starts
-     */
-    @PostConstruct
-    public void init() {
+        @PostConstruct
+        public void init() {
+                repository.findAll()
+                        .forEach(bus ->
+                                busPositionCache.put(
+                                        bus.getVehicleId(),
+                                        bus));  
 
-        log.info("Loading initial GTFS feed...");
+                log.info(
+                        "Loaded {} buses from DB cache",
+                        busPositionCache.size());
 
-        refreshFeed();
-
-        log.info(
-                "Initial cache loaded with {} buses",
-                cachedBuses.size());
-    }
+                refreshFeed();
+        }
 
         public BusDto getBusByVehicleId(String vehicleId) {
                 return cachedBuses
@@ -91,7 +94,7 @@ public class TransitService {
 
                 if (cachedBuses.isEmpty()) {
 
-                        cachedBuses = buses;
+                        cachedBuses = List.copyOf(buses);
 
                         saveBusPositions(buses);
 
@@ -101,7 +104,7 @@ public class TransitService {
 
                         } else if (buses.size() > MIN_VALID_BUS_COUNT) {
 
-                        cachedBuses = buses;
+                        cachedBuses = List.copyOf(buses);
                         
                         saveBusPositions(buses);
 
@@ -125,24 +128,27 @@ public class TransitService {
         }
         }
 
-        private void saveBusPositions(List<BusDto> buses) {
-                try {
+        private void saveBusPositions(
+                List<BusDto> buses) {
                         List<BusPositionEntity> entities =
-                                buses.stream()
-                                        .map(bus ->
-                                                BusPositionEntity.builder()
-                                                        .vehicleId(bus.getVehicleId())
-                                                        .latitude(bus.getLatitude())
-                                                        .longitude(bus.getLongitude())
-                                                        .timestamp(bus.getTimestamp())
-                                                        .build())
-                                        .toList();
-                                repository.saveAll(entities);
-                        } catch (Exception ex) {
-                                log.error(
-                                        "Failed to persist bus positions",
-                                        ex);
-                }
+                                new ArrayList<>();
+                        for (BusDto bus : buses) {
+                                BusPositionEntity entity =
+                                        busPositionCache.computeIfAbsent(
+                                                bus.getVehicleId(),
+                                                vehicleId ->
+                                                        BusPositionEntity.builder()
+                                                                .vehicleId(vehicleId)
+                                                                .build());
+                                entity.setLatitude(
+                                        bus.getLatitude());
+                                entity.setLongitude(
+                                        bus.getLongitude());
+                                entity.setTimestamp(
+                                        bus.getTimestamp());
+                                entities.add(entity);
+                        }
+                repository.saveAll(entities);
         }
 
     /**

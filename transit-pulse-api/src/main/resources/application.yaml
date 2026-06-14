@@ -14,9 +14,16 @@ spring:
     password: postgres
 
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
 
 server:
   port: 8080
@@ -25,3 +32,9 @@ otd:
   api:
     key: ${OTD_API_KEY:CvnUNgFPwgTAXzTWGA8wCeq37fjZBwSv}
     vehicle-position-url: https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb
+
+logging:
+  level:
+    root: INFO
+    com.vipul.transit: INFO
+    org.hibernate.SQL: WARN

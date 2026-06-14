@@ -230,7 +230,9 @@ export default function BusMap({
           )}
         </>
       ) : (
-        <MarkerClusterGroup>
+        <MarkerClusterGroup
+          showCoverageOnHover={false}
+        >
           {buses.map((bus) => (
             <Marker
               key={bus.vehicleId}
