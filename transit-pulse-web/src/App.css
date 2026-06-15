@@ -21,7 +21,7 @@ button {
 
 .app-shell {
   display: grid;
-  grid-template-rows: 60px minmax(0, 1fr) 40px;
+  grid-template-rows: 52px minmax(0, 1fr) 32px; /* Navbar height reduced to 52px, Footer to 32px */
   width: 100%;
   height: 100dvh;
   overflow: hidden;
@@ -29,43 +29,21 @@ button {
   background: transparent;
 }
 
-/* Premium Glass Navbar (Right-aligned menu items) */
+/* Premium Glass Navbar (Logo completely removed, items right-aligned) */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 1100;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end; /* Align all navigation items to the right */
   padding: 0 24px;
+  height: 52px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(3, 0, 20, 0.75);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
-}
-
-.navbar-brand {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  min-width: 0;
-  color: #f8fafc;
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  background: linear-gradient(135deg, #ffffff 0%, #a5f3fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.navbar-logo {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-  border-radius: 6px;
-  box-shadow: 0 0 15px rgba(34, 211, 238, 0.25);
-  -webkit-text-fill-color: initial;
 }
 
 .navbar-actions {
@@ -74,12 +52,27 @@ button {
   align-items: center;
 }
 
-/* Futuristic Navbar Link Pills */
+/* Aircraft-style Control Panel Operator Display */
+.operator-display {
+  color: rgba(34, 211, 238, 0.7) !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-right: 16px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-shadow: 0 0 8px rgba(34, 211, 238, 0.25);
+  -webkit-text-fill-color: initial;
+}
+
+/* Futuristic Navbar Link Pills (Smaller and cleaner) */
 .navbar-link {
-  height: 34px;
-  padding: 0 16px;
+  height: 30px;
+  padding: 0 14px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.55);
   text-decoration: none;
@@ -96,23 +89,23 @@ button {
   color: #ffffff;
   background: rgba(34, 211, 238, 0.05);
   border-color: rgba(34, 211, 238, 0.25);
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.12);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.1);
   transform: translateY(-1px);
 }
 
 .navbar-link.active {
   color: #ffffff;
-  border-color: #22d3ee;
+  border-color: rgba(34, 211, 238, 0.6);
   background: rgba(34, 211, 238, 0.08);
-  box-shadow: 0 0 15px rgba(34, 211, 238, 0.2), inset 0 0 6px rgba(34, 211, 238, 0.06);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.15);
 }
 
-/* Logout Button */
+/* Compact Logout Button */
 .nav-button-logout {
-  height: 34px;
-  padding: 0 16px;
+  height: 30px;
+  padding: 0 14px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   border: 1px solid rgba(239, 68, 68, 0.2);
@@ -125,18 +118,18 @@ button {
   background: rgba(239, 68, 68, 0.12);
   border-color: #ef4444;
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.2);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.15);
   transform: translateY(-1px);
 }
 
-/* Dashboard Panel Layout (NOC Command Grid) */
+/* Dashboard Panel Layout (Scroll-free NOC Screen) */
 .dashboard {
   display: flex;
   height: 100%;
   flex-direction: column;
-  gap: 12px; /* reduced gap to pack elements tighter */
-  padding: 16px 24px; /* reduced padding */
-  overflow-y: auto;
+  gap: 10px; /* tight spacing to fit viewport */
+  padding: 12px 24px;
+  overflow: hidden; /* absolutely prevents vertical scrollbars */
 }
 
 /* Command Center Header */
@@ -146,7 +139,7 @@ button {
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
-  gap: 2px;
+  gap: 1px;
 }
 
 .dashboard-heading-top {
@@ -158,42 +151,22 @@ button {
 
 .dashboard-heading h1 {
   margin: 0;
-  font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+  font-size: 26px; /* Heading size reduced by ~30% */
   font-weight: 700;
   letter-spacing: -0.025em;
   background: linear-gradient(135deg, #ffffff 0%, #a5f3fc 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 30px rgba(34, 211, 238, 0.05);
+  text-shadow: 0 0 20px rgba(34, 211, 238, 0.05);
 }
 
 .dashboard-heading p.hero-subtext {
-  margin: 2px 0 0;
+  margin: 1px 0 0;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
-  line-height: 1.4;
-  max-width: 850px;
-}
-
-.dashboard-heading p.hero-secondary-line {
-  margin: 2px 0 0;
-  color: #94a3b8;
-  font-size: 13px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.hero-secondary-line::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22d3ee;
-  box-shadow: 0 0 8px #22d3ee;
+  line-height: 1.35;
+  max-width: 900px;
 }
 
 .eyebrow {
@@ -211,9 +184,9 @@ button {
   gap: 8px;
   align-items: center;
   color: #cbd5e1;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: rgba(34, 197, 94, 0.05);
   border: 1px solid rgba(34, 197, 94, 0.15);
@@ -230,23 +203,23 @@ button {
   animation: status-pulse 2s ease-in-out infinite;
 }
 
-/* Compact Widget Statistics Cards */
+/* Compact Telemetry Widgets */
 .stats-row {
   display: grid;
   flex: 0 0 auto;
-  grid-template-columns: repeat(5, minmax(130px, 1fr));
+  grid-template-columns: repeat(5, minmax(120px, 1fr));
   gap: 10px;
 }
 
 .stat-card {
   min-width: 0;
-  padding: 10px 14px;
+  padding: 8px 12px; /* reduced height slightly */
   border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   display: flex;
@@ -257,17 +230,17 @@ button {
 
 .stat-card:hover {
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   transform: translateY(-2px);
 }
 
 .stat-card h3 {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.35);
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -277,14 +250,14 @@ button {
   margin: 0;
   overflow: hidden;
   color: #ffffff;
-  font-size: 1.4rem;
+  font-size: 1.25rem; /* values reduced height */
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Telemetry animated glows */
+/* Stat card top glow accents */
 .stat-card::before {
   content: '';
   position: absolute;
@@ -359,21 +332,21 @@ button {
   display: flex;
   flex-direction: column;
   flex: 0 0 auto;
-  gap: 10px;
-  padding: 12px 18px;
+  gap: 8px; /* reduced space */
+  padding: 10px 16px; /* reduced vertical padding */
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 16px;
-  background: rgba(3, 0, 20, 0.4);
+  border-radius: 12px;
+  background: rgba(3, 0, 20, 0.45);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 
-    inset 0 0 12px rgba(255, 255, 255, 0.02),
-    0 8px 32px rgba(0, 0, 0, 0.4);
+    inset 0 0 10px rgba(255, 255, 255, 0.02),
+    0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
 .controls-row-top {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   flex-wrap: wrap;
   width: 100%;
@@ -381,23 +354,24 @@ button {
 
 .search-container {
   display: flex;
-  flex: 1 1 300px;
-  gap: 8px;
-  min-width: 220px;
+  flex: 1 1 280px;
+  gap: 6px;
+  min-width: 200px;
 }
 
 .search-container input,
 .location-search input {
   width: 100%;
   min-width: 0;
-  height: 38px; /* Compact height */
-  padding: 0 14px;
+  height: 34px; /* Reduced input height to 34px */
+  padding: 0 12px;
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
+  border-radius: 8px;
   outline: none;
+  font-size: 0.85rem;
   color: #f8fafc;
   background: rgba(255, 255, 255, 0.01);
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -411,14 +385,14 @@ button {
   border-color: rgba(34, 211, 238, 0.5);
   background: rgba(255, 255, 255, 0.03);
   box-shadow: 
-    inset 0 1px 4px rgba(0, 0, 0, 0.3),
-    0 0 12px rgba(34, 211, 238, 0.15);
+    inset 0 1px 3px rgba(0, 0, 0, 0.3),
+    0 0 10px rgba(34, 211, 238, 0.15);
 }
 
 .location-search {
   position: relative;
-  flex: 1.2 1 350px;
-  min-width: 240px;
+  flex: 1.2 1 320px;
+  min-width: 220px;
 }
 
 .location-results {
@@ -427,20 +401,20 @@ button {
   left: 0;
   z-index: 1200;
   width: 100%;
-  max-height: 220px;
+  max-height: 200px;
   overflow-y: auto;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgba(3, 0, 20, 0.96);
   backdrop-filter: blur(20px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
 }
 
 .location-result {
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   color: rgba(255, 255, 255, 0.7);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   line-height: 1.35;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -459,15 +433,15 @@ button {
 .filters-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
   width: 100%;
   border-top: 1px solid rgba(255, 255, 255, 0.04);
-  padding-top: 10px;
+  padding-top: 8px;
 }
 
 .filters-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
   color: rgba(255, 255, 255, 0.35);
   text-transform: uppercase;
@@ -482,8 +456,8 @@ button {
 }
 
 .filter-pill {
-  padding: 6px 14px;
-  font-size: 0.72rem;
+  padding: 5px 12px;
+  font-size: 0.68rem;
   font-weight: 700;
   border-radius: 999px;
   cursor: pointer;
@@ -506,22 +480,22 @@ button {
   color: #ffffff;
   border-color: rgba(34, 211, 238, 0.6);
   background: rgba(34, 211, 238, 0.08);
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.2);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.15);
 }
 
-/* Button Refinements (Compact size: 38-42px height, 12px rounded corners) */
+/* Futuristic Controls Buttons (34px height) */
 .search-container button,
 .nav-button-primary {
-  height: 38px;
-  padding: 0 18px;
+  height: 34px;
+  padding: 0 16px;
   border: 1px solid rgba(34, 211, 238, 0.35);
-  border-radius: 12px;
+  border-radius: 8px;
   color: #02040f;
   background: linear-gradient(135deg, #22d3ee, #06b6d4);
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(34, 211, 238, 0.15);
+  box-shadow: 0 2px 6px rgba(34, 211, 238, 0.15);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -529,18 +503,18 @@ button {
 .nav-button-primary:hover {
   background: linear-gradient(135deg, #06b6d4, #0891b2);
   border-color: #0891b2;
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.35);
-  transform: translateY(-1.5px);
+  box-shadow: 0 3px 12px rgba(34, 211, 238, 0.3);
+  transform: translateY(-1px);
 }
 
 .secondary-button {
-  height: 38px;
-  padding: 0 16px;
+  height: 34px;
+  padding: 0 14px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  border-radius: 8px;
   color: #f8fafc;
   background: rgba(255, 255, 255, 0.03);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -549,23 +523,22 @@ button {
 .secondary-button:hover {
   border-color: rgba(255, 255, 255, 0.15);
   background: rgba(255, 255, 255, 0.08);
-  transform: translateY(-1.5px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transform: translateY(-1px);
 }
 
-/* Centerpiece Transit Map Container (Visual Centerpiece, takes 65-75% remaining viewport, min-height 650px) */
+/* Centerpiece Transit Map Container (Takes all remaining viewport height dynamically) */
 .map-card {
   position: relative;
   width: 100%;
-  height: 68vh;
-  min-height: 650px;
+  flex: 1 1 0%; /* Fills 100% of remaining vertical height */
+  min-height: 0; /* Important: allow map to shrink below min-height to fit the screen layout */
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
 }
 
 .bus-map,
@@ -581,7 +554,7 @@ button {
   color: #f8fafc !important;
   background: rgba(3, 0, 20, 0.85) !important;
   backdrop-filter: blur(10px);
-  border-radius: 8px !important;
+  border-radius: 6px !important;
   margin-bottom: 2px;
 }
 
@@ -591,7 +564,7 @@ button {
 }
 
 .leaflet-control-attribution {
-  color: rgba(255, 255, 255, 0.4) !important;
+  color: rgba(255, 255, 255, 0.3) !important;
   background: rgba(3, 0, 20, 0.85) !important;
   backdrop-filter: blur(10px);
 }
@@ -600,18 +573,19 @@ button {
   color: #22d3ee !important;
 }
 
-/* Translucent Command Center Footer */
+/* Translucent Footer (visual weight and height reduced) */
 .dashboard-footer {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 0 24px;
+  height: 32px; /* reduced height */
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.4);
-  background: rgba(3, 0, 20, 0.75);
+  color: rgba(255, 255, 255, 0.3); /* less visually dominant */
+  background: rgba(3, 0, 20, 0.8);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  font-size: 0.76rem;
+  font-size: 0.7rem;
 }
 
 .dashboard-footer > span:first-child {
@@ -625,18 +599,18 @@ button {
 }
 
 .dashboard-footer a {
-  color: #22d3ee;
+  color: rgba(34, 211, 238, 0.7);
   font-weight: 600;
   text-decoration: none;
   transition: all 0.2s ease;
 }
 
 .dashboard-footer a:hover {
-  color: #06b6d4;
-  text-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+  color: #22d3ee;
+  text-shadow: 0 0 8px rgba(34, 211, 238, 0.3);
 }
 
-/* Command Center About Modal */
+/* About Modal Styling */
 .modal-backdrop {
   position: fixed;
   z-index: 2000;
@@ -651,15 +625,15 @@ button {
 
 .about-modal {
   position: relative;
-  width: min(600px, 100%);
-  max-height: min(85vh, calc(100dvh - 48px));
+  width: min(580px, 100%);
+  max-height: min(80vh, calc(100dvh - 48px));
   overflow-y: auto;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  background: rgba(15, 23, 42, 0.45);
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.5);
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
   display: flex;
   flex-direction: column;
 }
@@ -667,7 +641,7 @@ button {
 .modal-header-image {
   position: relative;
   width: 100%;
-  height: 200px;
+  height: 180px;
   overflow: hidden;
 }
 
@@ -681,20 +655,19 @@ button {
 
 .modal-close {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 12px;
+  right: 12px;
   z-index: 10;
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 50%;
   color: #f8fafc;
   background: rgba(3, 0, 20, 0.6);
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -708,41 +681,41 @@ button {
 }
 
 .about-content {
-  padding: 24px 28px 28px;
+  padding: 20px 24px 24px;
   overflow-y: auto;
 }
 
 .about-content h2 {
-  margin: 4px 0 10px;
+  margin: 4px 0 8px;
   color: #ffffff;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .about-content h3 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   color: #ffffff;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
 .about-content p {
   margin: 0;
   color: #cbd5e1;
-  font-size: 0.88rem;
-  line-height: 1.6;
+  font-size: 0.85rem;
+  line-height: 1.55;
 }
 
 .developer-section {
-  margin-top: 20px;
-  padding: 16px 20px;
+  margin-top: 16px;
+  padding: 14px 18px;
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
 }
 
-/* Telemetry Screen Loading */
+/* Loading screen styling */
 .loading-screen {
   display: flex;
   width: 100%;
@@ -791,50 +764,40 @@ button {
 /* Responsive Overrides */
 @media (max-width: 1100px) {
   .dashboard {
-    gap: 10px;
-    padding: 12px 18px;
+    gap: 8px;
+    padding: 10px 18px;
   }
 
   .stats-row {
-    grid-template-columns: repeat(5, minmax(110px, 1fr));
+    grid-template-columns: repeat(5, minmax(100px, 1fr));
     gap: 8px;
   }
 
   .stat-card {
-    padding: 8px 12px;
+    padding: 6px 10px;
   }
 
   .search-container {
-    flex-basis: 240px;
+    flex-basis: 220px;
   }
 
   .location-search {
-    flex-basis: 260px;
-  }
-
-  .map-card {
-    min-height: 500px;
+    flex-basis: 240px;
   }
 }
 
 @media (max-width: 820px) {
   .app-shell {
-    grid-template-rows: 56px minmax(0, 1fr) 40px;
+    grid-template-rows: 48px minmax(0, 1fr) 32px;
   }
 
   .navbar {
-    padding: 0 16px;
-  }
-
-  .navbar-brand span {
-    max-width: 150px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    padding: 0 12px;
+    height: 48px;
   }
 
   .dashboard-heading {
-    min-height: 40px;
+    min-height: 36px;
   }
 
   .live-status {
@@ -852,12 +815,12 @@ button {
   }
 
   .stats-row {
-    grid-template-columns: repeat(5, minmax(100px, 1fr));
+    grid-template-columns: repeat(5, minmax(90px, 1fr));
     overflow-x: auto;
   }
 
   .stat-card h3 {
-    font-size: 0.6rem;
+    font-size: 0.55rem;
   }
 
   .filter-pills-list {
@@ -866,11 +829,7 @@ button {
   }
 
   .dashboard-footer {
-    padding: 0 16px;
-  }
-
-  .map-card {
-    min-height: 450px;
+    padding: 0 12px;
   }
 }
 

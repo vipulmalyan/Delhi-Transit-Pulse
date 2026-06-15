@@ -44,6 +44,11 @@ export default function Dashboard() {
   );
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
 
+  const firstName = useMemo(() => {
+    if (!user || !user.name) return "";
+    return user.name.split(" ")[0];
+  }, [user]);
+
   const handleLocationSelect = (location: Location) => {
     setSelectedLocation(location);
     selectedBusId.current = null;
@@ -187,20 +192,11 @@ export default function Dashboard() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       >
-        <div className="navbar-brand">
-          <img
-            src="/favicon.png"
-            alt=""
-            className="navbar-logo"
-          />
-          <span>Delhi Transit Pulse</span>
-        </div>
-
-        {/* Right Section: Compact Navigation pills & Logout button */}
+        {/* Right Section: Greeting & Compact Navigation Pills & Logout */}
         <div className="navbar-actions">
           {user && (
-            <span style={{ color: "rgba(255, 255, 255, 0.45)", fontSize: "0.8rem", marginRight: "12px", fontWeight: 600 }} className="operator-display">
-              <span style={{ color: "#22d3ee" }}>Hi {user.name.toUpperCase()} !</span>
+            <span className="operator-display">
+              Welcome, {firstName}
             </span>
           )}
           <button
@@ -241,11 +237,11 @@ export default function Dashboard() {
             </div>
             <div className="live-status">
               <span className="live-status-dot" />
-              Live fleet monitoring
+              4,600+ LIVE VEHICLES DETECTED
             </div>
           </div>
           <p className="hero-subtext">
-            Real-time fleet intelligence, vehicle monitoring, and transit analytics powered by GTFS-Realtime data.
+            Real-time fleet intelligence, vehicle tracking, operational analytics, and live monitoring of Delhi public transport infrastructure.
           </p>
         </motion.section>
 
