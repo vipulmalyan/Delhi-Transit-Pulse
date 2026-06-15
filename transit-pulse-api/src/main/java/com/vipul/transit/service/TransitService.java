@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.transit.realtime.GtfsRealtime;
 import com.vipul.transit.dto.BusDto;
+import com.vipul.transit.dto.VehicleStatus;
 import com.vipul.transit.model.BusPositionEntity;
 import com.vipul.transit.repository.BusPositionRepository;
 
@@ -56,11 +57,14 @@ public class TransitService {
         }
 
         public BusDto getBusByVehicleId(String vehicleId) {
+                long currentTime = currentEpochSeconds();
+
                 return cachedBuses
                         .stream()
                         .filter(bus ->
                                 bus.getVehicleId()
                                 .equalsIgnoreCase(vehicleId))
+                        .map(bus -> withCurrentStatus(bus, currentTime))
                         .findFirst()
                         .orElse(null);
         }
@@ -69,7 +73,11 @@ public class TransitService {
      * Used by controller
      */
     public List<BusDto> getLiveBuses() {
-        return cachedBuses;
+        long currentTime = currentEpochSeconds();
+
+        return cachedBuses.stream()
+                .map(bus -> withCurrentStatus(bus, currentTime))
+                .toList();
     }
 
     /**
@@ -94,9 +102,8 @@ public class TransitService {
 
                 if (cachedBuses.isEmpty()) {
 
-                        cachedBuses = List.copyOf(buses);
-
                         saveBusPositions(buses);
+                        cachedBuses = List.copyOf(buses);
 
                         log.info(
                                 "Initial cache loaded with {} buses",
@@ -104,9 +111,8 @@ public class TransitService {
 
                         } else if (buses.size() > MIN_VALID_BUS_COUNT) {
 
-                        cachedBuses = List.copyOf(buses);
-                        
                         saveBusPositions(buses);
+                        cachedBuses = List.copyOf(buses);
 
                         log.info(
                                 "Cache refreshed. Total buses: {}",
@@ -140,15 +146,63 @@ public class TransitService {
                                                         BusPositionEntity.builder()
                                                                 .vehicleId(vehicleId)
                                                                 .build());
+
+                                boolean hasMoved =
+                                        entity.getLatitude() == null
+                                                || entity.getLongitude() == null
+                                                || Double.compare(
+                                                        entity.getLatitude(),
+                                                        bus.getLatitude()) != 0
+                                                || Double.compare(
+                                                        entity.getLongitude(),
+                                                        bus.getLongitude()) != 0;
+
+                                if (hasMoved || entity.getLastMovementTime() == null) {
+                                        entity.setLastMovementTime(bus.getTimestamp());
+                                }
+
                                 entity.setLatitude(
                                         bus.getLatitude());
                                 entity.setLongitude(
                                         bus.getLongitude());
                                 entity.setTimestamp(
                                         bus.getTimestamp());
+
+                                bus.setLastMovementTime(
+                                        entity.getLastMovementTime());
+                                bus.setStatus(
+                                        VehicleStatus.fromLastMovementTime(
+                                                entity.getLastMovementTime(),
+                                                currentEpochSeconds()));
+
                                 entities.add(entity);
                         }
                 repository.saveAll(entities);
+        }
+
+        private BusDto withCurrentStatus(
+                BusDto bus,
+                long currentTime) {
+                Long lastMovementTime = bus.getLastMovementTime();
+
+                if (lastMovementTime == null) {
+                        lastMovementTime = bus.getTimestamp();
+                }
+
+                return BusDto.builder()
+                        .vehicleId(bus.getVehicleId())
+                        .latitude(bus.getLatitude())
+                        .longitude(bus.getLongitude())
+                        .timestamp(bus.getTimestamp())
+                        .lastMovementTime(lastMovementTime)
+                        .status(VehicleStatus.fromLastMovementTime(
+                                lastMovementTime,
+                                currentTime))
+                        .build();
+        }
+
+        private long currentEpochSeconds() {
+                return System.currentTimeMillis() / 1000;
         }
 
     /**

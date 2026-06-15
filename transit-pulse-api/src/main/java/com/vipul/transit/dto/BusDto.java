@@ -18,4 +18,8 @@ public class BusDto {
     private Double longitude;
 
     private Long timestamp;
+
+    private Long lastMovementTime;
+
+    private VehicleStatus status;
 }

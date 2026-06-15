@@ -31,4 +31,6 @@ public class BusPositionEntity {
     private Double longitude;
 
     private Long timestamp;
+
+    private Long lastMovementTime;
 }

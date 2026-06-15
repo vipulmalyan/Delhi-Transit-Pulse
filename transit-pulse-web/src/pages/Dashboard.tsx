@@ -1,4 +1,9 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import BusMap from "../components/BusMap";
 import StatsCard from "../components/StatsCard";
@@ -17,7 +22,18 @@ import {
   getCurrentUser,
 } from "../api/transitApi";
 
-import type { Bus } from "../types/Bus";
+import type {
+  Bus,
+  VehicleStatus,
+} from "../types/Bus";
+
+const vehicleStatusLabels:
+  Record<VehicleStatus, string> = {
+    ACTIVE: "Active Vehicles",
+    IDLE: "Idle Vehicles",
+    LONG_STATIONARY:
+      "Long Stationary Vehicles",
+  };
 
 
 export default function Dashboard() {
@@ -33,6 +49,9 @@ export default function Dashboard() {
   const [selectedBus, setSelectedBus] =
     useState<Bus | null>(null);
 
+  const selectedBusId =
+    useRef<string | null>(null);
+
   const [busTrail, setBusTrail] =
     useState<[number, number][]>([]);
 
@@ -42,22 +61,18 @@ export default function Dashboard() {
   const [lastRefresh, setLastRefresh] =
     useState("");
 
+  const [
+    visibleStatuses,
+    setVisibleStatuses,
+  ] = useState<Set<VehicleStatus>>(
+    new Set(["ACTIVE"])
+  );
+
   const [selectedLocation,
     setSelectedLocation] =
     useState<Location | null>(
       null
   );
-
-  const loadUser = async () => {
-    try {
-      const data =
-        await getCurrentUser();
-      setUser(data);
-    } catch (error) {
-      console.error(error);
-
-    }
-  };
 
   const handleLocationSelect = (
     location: Location
@@ -65,6 +80,7 @@ export default function Dashboard() {
 
     setSelectedLocation(location);
 
+    selectedBusId.current = null;
     setSelectedBus(null);
 
     setBusTrail([]);
@@ -73,60 +89,67 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const data =
+          await getCurrentUser();
+        setUser(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
 
-    loadUser();
+    const loadBuses = async () => {
+      try {
+        const data =
+          await getLiveBuses();
 
-    loadBuses();
+        setBuses(data);
+
+        if (selectedBusId.current) {
+          const updatedBus =
+            data.find(
+              bus =>
+                bus.vehicleId ===
+                selectedBusId.current
+            );
+
+          if (updatedBus) {
+            setSelectedBus(updatedBus);
+
+            setBusTrail(prev => {
+              const next: [number, number] = [
+                updatedBus.latitude,
+                updatedBus.longitude,
+              ];
+
+              return [
+                ...prev,
+                next,
+              ].slice(-20);
+            });
+          }
+        }
+
+        setLastRefresh(
+          new Date().toLocaleTimeString()
+        );
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void loadUser();
+    void loadBuses();
 
     const interval =
-      setInterval(loadBuses, 15000);
+      setInterval(loadBuses, 5000);
 
     return () =>
       clearInterval(interval);
-
   }, []);
-
-  const loadBuses = async () => {
-    try {
-      const data =
-        await getLiveBuses();
-
-      setBuses(data);
-
-      if (selectedBus) {
-        const updatedBus =
-          data.find(
-            bus =>
-              bus.vehicleId ===
-              selectedBus.vehicleId
-          );
-
-        if (updatedBus) {
-          setSelectedBus(updatedBus);
-
-          setBusTrail(prev => {
-            const next: [number, number] = [
-              updatedBus.latitude,
-              updatedBus.longitude,
-            ];
-
-            return [
-              ...prev,
-              next,
-            ].slice(-20);
-          });
-        }
-      }
-
-      setLastRefresh(
-        new Date().toLocaleTimeString()
-      );
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSearch = async (
     vehicleId: string
@@ -141,6 +164,8 @@ export default function Dashboard() {
           vehicleId.trim()
         );
       setSelectedLocation(null);
+      selectedBusId.current =
+        bus.vehicleId;
       setSelectedBus(bus);
 
       setBusTrail([
@@ -163,21 +188,68 @@ export default function Dashboard() {
 
   const handleShowAllBuses =
     () => {
-        console.log("SHOW ALL CLICKED");
+      selectedBusId.current = null;
       setSelectedBus(null);
       setBusTrail([]);
     };
 
-  const activeVehicles =
-    buses.length;
+  const vehicleCounts =
+    useMemo(() => {
+      const counts: Record<
+        VehicleStatus,
+        number
+      > = {
+        ACTIVE: 0,
+        IDLE: 0,
+        LONG_STATIONARY: 0,
+      };
+
+      buses.forEach((bus) => {
+        counts[bus.status] += 1;
+      });
+
+      return counts;
+    }, [buses]);
+
+  const visibleBuses =
+    useMemo(
+      () =>
+        buses.filter((bus) =>
+          visibleStatuses.has(
+            bus.status
+          )
+        ),
+      [buses, visibleStatuses]
+    );
+
+  const toggleStatus = (
+    status: VehicleStatus
+  ) => {
+    setVisibleStatuses(
+      (currentStatuses) => {
+        const nextStatuses =
+          new Set(currentStatuses);
+
+        if (
+          nextStatuses.has(status)
+        ) {
+          nextStatuses.delete(status);
+        } else {
+          nextStatuses.add(status);
+        }
+
+        return nextStatuses;
+      }
+    );
+  };
 
   const avgLat =
-    buses.length > 0
-      ? buses.reduce(
+    visibleBuses.length > 0
+      ? visibleBuses.reduce(
           (sum, bus) =>
             sum + bus.latitude,
           0
-        ) / buses.length
+        ) / visibleBuses.length
       : 0;
 
   if (loading) {
@@ -241,8 +313,20 @@ export default function Dashboard() {
 
       <div className="stats-row">
         <StatsCard
-          title="Live Vehicles"
-          value={activeVehicles}
+          title="Active Vehicles"
+          value={vehicleCounts.ACTIVE}
+        />
+
+        <StatsCard
+          title="Idle Vehicles"
+          value={vehicleCounts.IDLE}
+        />
+
+        <StatsCard
+          title="Long Stationary Vehicles"
+          value={
+            vehicleCounts.LONG_STATIONARY
+          }
         />
 
         <StatsCard
@@ -265,8 +349,31 @@ export default function Dashboard() {
         )}
       </div>
 
+      <fieldset className="vehicle-filters">
+        <legend>Map Filters</legend>
+
+        {(
+          Object.keys(
+            vehicleStatusLabels
+          ) as VehicleStatus[]
+        ).map((status) => (
+          <label key={status}>
+            <input
+              type="checkbox"
+              checked={visibleStatuses.has(
+                status
+              )}
+              onChange={() =>
+                toggleStatus(status)
+              }
+            />
+            {vehicleStatusLabels[status]}
+          </label>
+        ))}
+      </fieldset>
+
       <BusMap
-        buses={buses}
+        buses={visibleBuses}
         selectedBus={selectedBus}
         busTrail={busTrail}
         shouldFly={shouldFly}
