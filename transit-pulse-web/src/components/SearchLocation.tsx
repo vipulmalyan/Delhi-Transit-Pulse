@@ -31,7 +31,6 @@ export default function SearchLocation({
     if (
       query.trim().length < 3
     ) {
-      setLocations([]);
       return;
     }
 
@@ -61,14 +60,10 @@ export default function SearchLocation({
   }, [query]);
 
   return (
-    <div
-      style={{
-        position:
-          "relative",
-      }}
-    >
+    <div className="location-search">
       <input
         type="text"
+        aria-label="Location"
         placeholder="Search Location..."
         value={query}
         onChange={(e) =>
@@ -79,23 +74,10 @@ export default function SearchLocation({
       />
 
       {
+        query.trim().length >= 3 &&
         locations.length > 0 && (
 
-          <div
-            style={{
-              position:
-                "absolute",
-              top: "40px",
-              left: 0,
-              width:
-                "400px",
-              background:
-                "white",
-              border:
-                "1px solid #ddd",
-              zIndex: 9999,
-            }}
-          >
+          <div className="location-results">
 
             {
               locations.map(
@@ -106,14 +88,7 @@ export default function SearchLocation({
 
                   <div
                     key={index}
-                    style={{
-                      padding:
-                        "10px",
-                      cursor:
-                        "pointer",
-                      borderBottom:
-                        "1px solid #eee",
-                    }}
+                    className="location-result"
                     onClick={() => {
 
                       onLocationSelect(

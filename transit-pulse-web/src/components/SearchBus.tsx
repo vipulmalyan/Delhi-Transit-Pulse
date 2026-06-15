@@ -14,31 +14,36 @@ export default function SearchBus({
     useState("");
 
   return (
-    <div className="search-container">
+    <form
+      className="search-container"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearch(vehicleId);
+      }}
+    >
 
       <input
-            type="text"
-            placeholder="Search Vehicle ID..."
-            value={vehicleId}
-            onChange={(e) => {
-                const value = e.target.value;
+        type="text"
+        aria-label="Vehicle ID"
+        placeholder="Search Vehicle ID..."
+        value={vehicleId}
+        onChange={(e) => {
+          const value = e.target.value;
 
-                setVehicleId(value);
+          setVehicleId(value);
 
-                if (!value.trim()) {
-                onSearch("");
-                }
-            }}
-        />
+          if (!value.trim()) {
+            onSearch("");
+          }
+        }}
+      />
 
       <button
-        onClick={() =>
-          onSearch(vehicleId)
-        }
+        type="submit"
       >
         Search
       </button>
 
-    </div>
+    </form>
   );
 }
