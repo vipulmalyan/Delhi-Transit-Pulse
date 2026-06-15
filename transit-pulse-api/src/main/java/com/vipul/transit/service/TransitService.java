@@ -147,17 +147,20 @@ public class TransitService {
                                                                 .vehicleId(vehicleId)
                                                                 .build());
 
+                                boolean hasMovementAnchor =
+                                        entity.getMovementLatitude() != null
+                                                && entity.getMovementLongitude() != null;
                                 boolean hasMoved =
-                                        entity.getLatitude() == null
-                                                || entity.getLongitude() == null
-                                                || Double.compare(
-                                                        entity.getLatitude(),
-                                                        bus.getLatitude()) != 0
-                                                || Double.compare(
-                                                        entity.getLongitude(),
-                                                        bus.getLongitude()) != 0;
+                                        hasMovementAnchor
+                                                && MovementDetector.hasMoved(
+                                                        entity.getMovementLatitude(),
+                                                        entity.getMovementLongitude(),
+                                                        bus.getLatitude(),
+                                                        bus.getLongitude());
 
-                                if (hasMoved || entity.getLastMovementTime() == null) {
+                                if (!hasMovementAnchor || hasMoved) {
+                                        entity.setMovementLatitude(bus.getLatitude());
+                                        entity.setMovementLongitude(bus.getLongitude());
                                         entity.setLastMovementTime(bus.getTimestamp());
                                 }
 

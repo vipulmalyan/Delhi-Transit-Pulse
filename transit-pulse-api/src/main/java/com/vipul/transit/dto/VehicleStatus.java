@@ -5,8 +5,8 @@ public enum VehicleStatus {
     IDLE,
     LONG_STATIONARY;
 
-    private static final long ACTIVE_WINDOW_SECONDS = 15 * 60;
-    private static final long IDLE_WINDOW_SECONDS = 60 * 60;
+    private static final long ACTIVE_WINDOW_SECONDS = 60;
+    private static final long IDLE_WINDOW_SECONDS = 10 * 60;
 
     public static VehicleStatus fromLastMovementTime(
             long lastMovementTime,
