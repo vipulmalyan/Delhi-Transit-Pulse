@@ -61,6 +61,9 @@ export default function Dashboard() {
   const [lastRefresh, setLastRefresh] =
     useState("");
 
+  const [isAboutOpen, setIsAboutOpen] =
+    useState(false);
+
   const [
     visibleStatuses,
     setVisibleStatuses,
@@ -150,6 +153,31 @@ export default function Dashboard() {
     return () =>
       clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (!isAboutOpen) {
+      return;
+    }
+
+    const handleKeyDown = (
+      event: KeyboardEvent
+    ) => {
+      if (event.key === "Escape") {
+        setIsAboutOpen(false);
+      }
+    };
+
+    window.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+    return () =>
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+  }, [isAboutOpen]);
 
   const handleSearch = async (
     vehicleId: string
@@ -243,147 +271,261 @@ export default function Dashboard() {
     );
   };
 
-  const avgLat =
-    visibleBuses.length > 0
-      ? visibleBuses.reduce(
-          (sum, bus) =>
-            sum + bus.latitude,
-          0
-        ) / visibleBuses.length
-      : 0;
-
   if (loading) {
     return (
-      <h1>
-        Loading buses...
-      </h1>
+      <div className="loading-screen">
+        <div className="loading-indicator" />
+        <p>Loading live fleet data...</p>
+      </div>
     );
   }
 
   return (
-    <div className="dashboard">
-      <header>
+    <div className="app-shell">
+      <nav className="navbar">
+        <div className="navbar-brand">
+          <img
+            src="/favicon.png"
+            alt=""
+            className="navbar-logo"
+          />
+          <span>Delhi Transit Pulse</span>
+        </div>
 
-        <h1>
-          Delhi Transit Pulse
-        </h1>
-
-        {user && (
-          <div>
-            Welcome {user.name}!
-          </div>
-        )}
-
-      </header>
-
-      <div
-        style={{
-          display: "flex",
-          gap: "10px",
-          alignItems: "center",
-          marginBottom: "20px",
-        }}
-      >
-        <SearchBus
-          onSearch={handleSearch}
-        />
-
-        <SearchLocation
-          onLocationSelect={
-            handleLocationSelect
-          }
-        />
-
-        {selectedBus && (
+        <div className="navbar-actions">
           <button
-            onClick={
-              handleShowAllBuses
+            type="button"
+            className="nav-button"
+            onClick={() =>
+              setIsAboutOpen(true)
             }
           >
-            Show All Buses
+            About
           </button>
-        )}
+          <button
+            type="button"
+            className="nav-button nav-button-primary"
+            onClick={() => keycloak.logout()}
+          >
+            Logout
+          </button>
+        </div>
+      </nav>
 
-        <button
-          onClick={() => keycloak.logout()}
+      <main className="dashboard">
+        <section className="dashboard-heading">
+          <div>
+            <p className="eyebrow">
+              Operations dashboard
+            </p>
+            <h1>
+              {user
+                ? `Welcome ${user.name}!`
+                : "Welcome!"}
+            </h1>
+          </div>
+          <div className="live-status">
+            <span className="live-status-dot" />
+            Live fleet monitoring
+          </div>
+        </section>
+
+        <section
+          className="search-controls"
+          aria-label="Fleet search controls"
         >
-          Logout
-        </button>
-      </div>
+          <SearchBus
+            onSearch={handleSearch}
+          />
 
-      <div className="stats-row">
-        <StatsCard
-          title="Active Vehicles"
-          value={vehicleCounts.ACTIVE}
-        />
-
-        <StatsCard
-          title="Idle Vehicles"
-          value={vehicleCounts.IDLE}
-        />
-
-        <StatsCard
-          title="Long Stationary Vehicles"
-          value={
-            vehicleCounts.LONG_STATIONARY
-          }
-        />
-
-        <StatsCard
-          title="Average Latitude"
-          value={avgLat.toFixed(4)}
-        />
-
-        <StatsCard
-          title="Last Refresh"
-          value={lastRefresh}
-        />
-
-        {selectedBus && (
-          <StatsCard
-            title="Selected Bus"
-            value={
-              selectedBus.vehicleId
+          <SearchLocation
+            onLocationSelect={
+              handleLocationSelect
             }
           />
-        )}
-      </div>
 
-      <fieldset className="vehicle-filters">
-        <legend>Map Filters</legend>
+          {selectedBus && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={
+                handleShowAllBuses
+              }
+            >
+              Show All Buses
+            </button>
+          )}
+        </section>
 
-        {(
-          Object.keys(
-            vehicleStatusLabels
-          ) as VehicleStatus[]
-        ).map((status) => (
-          <label key={status}>
-            <input
-              type="checkbox"
-              checked={visibleStatuses.has(
-                status
-              )}
-              onChange={() =>
-                toggleStatus(status)
+        <section
+          className="stats-row"
+          aria-label="Fleet statistics"
+        >
+          <StatsCard
+            title="Active Vehicles"
+            value={vehicleCounts.ACTIVE}
+          />
+
+          <StatsCard
+            title="Idle Vehicles"
+            value={vehicleCounts.IDLE}
+          />
+
+          <StatsCard
+            title="Long Stationary Vehicles"
+            value={
+              vehicleCounts.LONG_STATIONARY
+            }
+          />
+
+          <StatsCard
+            title="Last Refresh"
+            value={lastRefresh}
+          />
+
+          {selectedBus && (
+            <StatsCard
+              title="Selected Bus"
+              value={
+                selectedBus.vehicleId
               }
             />
-            {vehicleStatusLabels[status]}
-          </label>
-        ))}
-      </fieldset>
+          )}
+        </section>
 
-      <BusMap
-        buses={visibleBuses}
-        selectedBus={selectedBus}
-        busTrail={busTrail}
-        shouldFly={shouldFly}
-        onFlyComplete={() =>
-          setShouldFly(false)
-        }
-        selectedLocation={
-          selectedLocation
-        }
-      />
+        <fieldset className="vehicle-filters">
+          <legend>Map Filters</legend>
+
+          <div className="filter-options">
+            {(
+              Object.keys(
+                vehicleStatusLabels
+              ) as VehicleStatus[]
+            ).map((status) => (
+              <label key={status}>
+                <input
+                  type="checkbox"
+                  checked={visibleStatuses.has(
+                    status
+                  )}
+                  onChange={() =>
+                    toggleStatus(status)
+                  }
+                />
+                <span>
+                  {vehicleStatusLabels[status]}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <section
+          className="map-card"
+          aria-label="Delhi bus map"
+        >
+          <BusMap
+            buses={visibleBuses}
+            selectedBus={selectedBus}
+            busTrail={busTrail}
+            shouldFly={shouldFly}
+            onFlyComplete={() =>
+              setShouldFly(false)
+            }
+            selectedLocation={
+              selectedLocation
+            }
+          />
+        </section>
+      </main>
+
+      <footer className="dashboard-footer">
+        <span>© Delhi Transit Pulse™</span>
+        <span>
+          Developed by{" "}
+          <a
+            href="https://www.linkedin.com/in/vipulmalyan/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Vipul Malyan
+          </a>
+        </span>
+      </footer>
+
+      {isAboutOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (
+              event.target ===
+              event.currentTarget
+            ) {
+              setIsAboutOpen(false);
+            }
+          }}
+        >
+          <section
+            className="about-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="about-title"
+          >
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Close About dialog"
+              onClick={() =>
+                setIsAboutOpen(false)
+              }
+            >
+              &times;
+            </button>
+
+            <img
+              src="/assets/about.jpg"
+              alt="Delhi Transit Pulse"
+              className="about-image"
+            />
+
+            <div className="about-content">
+              <p className="eyebrow">
+                Real-time transit intelligence
+              </p>
+              <h2 id="about-title">
+                About Delhi Transit Pulse
+              </h2>
+              <p>
+                Delhi Transit Pulse is a
+                real-time transit monitoring
+                platform built to visualize and
+                track live Delhi buses using
+                GTFS-Realtime data. The platform
+                helps identify active, idle, and
+                long stationary vehicles while
+                providing live map visualization,
+                search capabilities, operational
+                insights, and fleet monitoring.
+              </p>
+
+              <div className="developer-section">
+                <h3>About the Developer</h3>
+                <p>
+                  Vipul Malyan is a Software
+                  Engineer passionate about
+                  building scalable backend
+                  systems, cloud-native
+                  applications, transit
+                  intelligence solutions,
+                  AI-powered platforms, and
+                  modern web applications.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

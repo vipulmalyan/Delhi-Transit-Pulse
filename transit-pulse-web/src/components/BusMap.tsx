@@ -135,6 +135,32 @@ function FlyToBus({
   return null;
 }
 
+function ResizeMap() {
+  const map = useMap();
+
+  useEffect(() => {
+    const container =
+      map.getContainer();
+
+    const resizeObserver =
+      new ResizeObserver(() => {
+        map.invalidateSize({
+          animate: false,
+        });
+      });
+
+    resizeObserver.observe(container);
+    map.invalidateSize({
+      animate: false,
+    });
+
+    return () =>
+      resizeObserver.disconnect();
+  }, [map]);
+
+  return null;
+}
+
 const useTransportMap = true;
 
 export default function BusMap({
@@ -149,10 +175,7 @@ export default function BusMap({
     <MapContainer
       center={[28.6139, 77.209]}
       zoom={11}
-      style={{
-        height: "80vh",
-        width: "100%",
-      }}
+      className="bus-map"
     >
       {/* <TileLayer
         attribution="OpenStreetMap"
@@ -183,6 +206,8 @@ export default function BusMap({
         selectedBus={selectedBus}
         selectedLocation={selectedLocation}
       />
+
+      <ResizeMap />
 
       <FlyToBus
         selectedBus={selectedBus}
