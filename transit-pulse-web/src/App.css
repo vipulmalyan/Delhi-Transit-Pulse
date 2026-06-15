@@ -843,3 +843,42 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 24px;
+  height: 52px;
+
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+
+  background: rgba(3,0,20,0.75);
+  backdrop-filter: blur(20px);
+}
+
+.navbar-brand {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+
+  background: linear-gradient(
+    90deg,
+    #ffffff,
+    #dbeafe,
+    #67e8f9
+  );
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+
+  text-shadow:
+    0 0 15px rgba(34,211,238,0.15);
+
+  white-space: nowrap;
+}

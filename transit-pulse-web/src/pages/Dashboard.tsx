@@ -192,6 +192,9 @@ export default function Dashboard() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       >
+          <div className="navbar-brand">
+            Delhi Transit Pulse
+          </div>
         {/* Right Section: Greeting & Compact Navigation Pills & Logout */}
         <div className="navbar-actions">
           {user && (
@@ -232,17 +235,14 @@ export default function Dashboard() {
           transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         >
           <div className="dashboard-heading-top">
-            <div>
-              <h1>Delhi Transit Pulse</h1>
-            </div>
+            <p className="hero-subtext">
+            Real-time fleet intelligence, vehicle tracking, operational analytics, and live monitoring of Delhi public transport infrastructure.
+            </p>
             <div className="live-status">
               <span className="live-status-dot" />
               4,600+ LIVE VEHICLES DETECTED
             </div>
           </div>
-          <p className="hero-subtext">
-            Real-time fleet intelligence, vehicle tracking, operational analytics, and live monitoring of Delhi public transport infrastructure.
-          </p>
         </motion.section>
 
         {/* Statistics Grid */}
