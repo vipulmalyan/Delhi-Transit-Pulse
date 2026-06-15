@@ -33,6 +33,10 @@ otd:
     key: ${OTD_API_KEY:CvnUNgFPwgTAXzTWGA8wCeq37fjZBwSv}
     vehicle-position-url: https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb
 
+transit:
+  refresh:
+    interval-ms: 5000
+
 logging:
   level:
     root: INFO

@@ -75,7 +75,7 @@ public class TransitService {
     /**
      * Scheduler refreshes feed every 15 seconds
      */
-        @Scheduled(fixedRate = 15000)
+        @Scheduled(fixedRateString = "${transit.refresh.interval-ms}")
         public void refreshFeed() {
 
         try {
