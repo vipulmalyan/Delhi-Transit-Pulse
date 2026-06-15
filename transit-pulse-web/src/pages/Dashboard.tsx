@@ -196,11 +196,16 @@ export default function Dashboard() {
           <span>Delhi Transit Pulse</span>
         </div>
 
-        {/* Center Section: Dashboard / About Links */}
-        <div className="navbar-center">
+        {/* Right Section: Compact Navigation pills & Logout button */}
+        <div className="navbar-actions">
+          {user && (
+            <span style={{ color: "rgba(255, 255, 255, 0.45)", fontSize: "0.8rem", marginRight: "12px", fontWeight: 600 }} className="operator-display">
+              <span style={{ color: "#22d3ee" }}>Hi {user.name.toUpperCase()} !</span>
+            </span>
+          )}
           <button
             type="button"
-            className={`navbar-link ${!selectedBus && !selectedLocation ? "active" : "active"}`}
+            className="navbar-link active"
             onClick={handleShowAllBuses}
           >
             Dashboard
@@ -212,13 +217,9 @@ export default function Dashboard() {
           >
             About
           </button>
-        </div>
-
-        {/* Right Section: Logout Button */}
-        <div className="navbar-actions">
           <button
             type="button"
-            className="nav-button"
+            className="nav-button-logout"
             onClick={() => keycloak.logout()}
           >
             Logout
@@ -227,26 +228,25 @@ export default function Dashboard() {
       </motion.nav>
 
       <main className="dashboard">
-        {/* Welcome Hero Section */}
+        {/* Futuristic Command-Center Hero Welcome Section */}
         <motion.section 
           className="dashboard-heading"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div>
-            <p className="eyebrow">Operations dashboard</p>
-            <h1>
-              {user ? `Welcome back, ${user.name}` : "Welcome back"}
-            </h1>
-            <p className="hero-subtext">
-              Monitor live Delhi buses, identify active vehicles, track fleet health, and visualize transit activity in real time.
-            </p>
+          <div className="dashboard-heading-top">
+            <div>
+              <h1>Delhi Transit Pulse</h1>
+            </div>
+            <div className="live-status">
+              <span className="live-status-dot" />
+              Live fleet monitoring
+            </div>
           </div>
-          <div className="live-status">
-            <span className="live-status-dot" />
-            Live fleet monitoring
-          </div>
+          <p className="hero-subtext">
+            Real-time fleet intelligence, vehicle monitoring, and transit analytics powered by GTFS-Realtime data.
+          </p>
         </motion.section>
 
         {/* Statistics Grid */}
@@ -282,7 +282,7 @@ export default function Dashboard() {
             <StatsCard
               title="Selected Bus"
               value={selectedBus.vehicleId}
-              variant="cyan"
+              variant="purple"
             />
           ) : (
             <StatsCard

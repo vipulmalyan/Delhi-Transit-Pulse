@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 type Props = {
   title: string;
   value: string | number;
-  variant?: "cyan" | "amber" | "red" | "blue" | "neutral";
+  variant?: "cyan" | "amber" | "red" | "blue" | "purple" | "neutral";
 };
 
 export default function StatsCard({
