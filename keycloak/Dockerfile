@@ -6,6 +6,8 @@ ENV KC_DB=postgres
 
 RUN /opt/keycloak/bin/kc.sh build
 
+EXPOSE 10000
+
 ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
 
-CMD ["start"]
+CMD ["start","--http-enabled=true","--http-port=10000"]
