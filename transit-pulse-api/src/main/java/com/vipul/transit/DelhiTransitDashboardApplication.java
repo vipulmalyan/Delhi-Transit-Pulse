@@ -17,4 +17,5 @@ public class DelhiTransitDashboardApplication {
 		SpringApplication.run(DelhiTransitDashboardApplication.class, args);
 	}
 }
-//mvn spring-boot:run
+// mvn spring-boot:run
+// mvn spring-boot:run -Dspring-boot.run.profiles=local

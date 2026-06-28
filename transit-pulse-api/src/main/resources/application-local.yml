@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/transitpulse
+    username: postgres
+    password: postgres
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8081/realms/transit-pulse
+          
+otd:
+  api:
+    key: ${OTD_API_KEY:CvnUNgFPwgTAXzTWGA8wCeq37fjZBwSv}
+    vehicle-position-url: https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb

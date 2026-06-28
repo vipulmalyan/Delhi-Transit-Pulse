@@ -2,17 +2,6 @@ spring:
   application:
     name: transit-pulse-api
 
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: http://localhost:8081/realms/transit-pulse
-
-  datasource:
-    url: jdbc:postgresql://localhost:5432/transitpulse
-    username: postgres
-    password: postgres
-
   jpa:
     open-in-view: false
     hibernate:
@@ -26,19 +15,59 @@ spring:
         order_updates: true
 
 server:
-  port: 8080
-
-otd:
-  api:
-    key: ${OTD_API_KEY:CvnUNgFPwgTAXzTWGA8wCeq37fjZBwSv}
-    vehicle-position-url: https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb
+  port: ${SERVER_PORT:8080}
 
 transit:
   refresh:
-    interval-ms: 5000
+    interval-ms: ${TRANSIT_REFRESH_INTERVAL:5000}
 
 logging:
   level:
     root: INFO
     com.vipul.transit: INFO
     org.hibernate.SQL: WARN
+
+# spring:
+#   application:
+#     name: transit-pulse-api
+
+#   security:
+#     oauth2:
+#       resourceserver:
+#         jwt:
+#           issuer-uri: http://localhost:8081/realms/transit-pulse
+
+#   datasource:
+#     url: jdbc:postgresql://localhost:5432/transitpulse
+#     username: postgres
+#     password: postgres
+
+#   jpa:
+#     open-in-view: false
+#     hibernate:
+#       ddl-auto: update
+#     show-sql: false
+#     properties:
+#       hibernate:
+#         jdbc:
+#           batch_size: 100
+#         order_inserts: true
+#         order_updates: true
+
+# server:
+#   port: 8080
+
+# otd:
+#   api:
+#     key: ${OTD_API_KEY:CvnUNgFPwgTAXzTWGA8wCeq37fjZBwSv}
+#     vehicle-position-url: https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb
+
+# transit:
+#   refresh:
+#     interval-ms: 5000
+
+# logging:
+#   level:
+#     root: INFO
+#     com.vipul.transit: INFO
+#     org.hibernate.SQL: WARN
