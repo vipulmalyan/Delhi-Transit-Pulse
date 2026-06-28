@@ -34,6 +34,7 @@ type Props = {
   shouldFly: boolean;
   onFlyComplete: () => void;
   selectedLocation: Location | null;
+  theme?: "dark" | "light";
 };
 
 function FlyToLocation({
@@ -170,25 +171,16 @@ export default function BusMap({
   shouldFly,
   onFlyComplete,
   selectedLocation,
+  theme = "dark",
 }: Props) {
+  const isDark = theme === "dark";
+
   return (
     <MapContainer
       center={[28.6139, 77.209]}
       zoom={11}
       className="bus-map"
     >
-      {/* <TileLayer
-        attribution="OpenStreetMap"
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      /> */}
-      {/* <TileLayer
-        attribution='&copy; OpenStreetMap contributors &copy; Thunderforest'
-        url={`https://tile.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=${import.meta.env.VITE_THUNDERFOREST_API_KEY}`}
-      /> */}
-      {/* <TileLayer
-        attribution='&copy; OpenStreetMap contributors &copy; Thunderforest'
-        url={`https://tile.thunderforest.com/transport-dark/{z}/{x}/{y}.png?apikey=${import.meta.env.VITE_THUNDERFOREST_API_KEY}`}
-      /> */}
       <TileLayer
         attribution={
           useTransportMap
@@ -197,7 +189,7 @@ export default function BusMap({
         }
         url={
           useTransportMap
-            ? `https://tile.thunderforest.com/transport-dark/{z}/{x}/{y}.png?apikey=${import.meta.env.VITE_THUNDERFOREST_API_KEY}`
+            ? `https://tile.thunderforest.com/transport${isDark ? "-dark" : ""}/{z}/{x}/{y}.png?apikey=${import.meta.env.VITE_THUNDERFOREST_API_KEY}`
             : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         }
       />
